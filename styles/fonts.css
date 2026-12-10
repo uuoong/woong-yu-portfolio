@@ -9,8 +9,8 @@
    Uncut Sans      UncutSans-Variable.woff2     wght 300–700    Default, body, UI
                                                 ital 0–11
    Paper Mono      PaperMono-Variable.woff2     wght 100–800    Caption, smallest text
-   Pretendard      Pretendard-Variable.woff2    wght 45–930     Hangul fallback for
-                                                                Uncut Sans only
+   Pretendard      Pretendard-Variable.woff2    wght 45–930     Body text when
+                                                                lang="ko" only
 
    Family names here are the single source of truth: tokens/typography.css
    builds every font stack from them.
@@ -44,21 +44,15 @@
 	font-display: swap;
 }
 
-/* Pretendard — Hangul only.
-   unicode-range keeps the 2 MB file from loading on pages without Korean.
-   Used only in the --font-sans stack (Korean/Latin mixing in body text). */
+/* Pretendard — Korean body text only.
+   Listed only in --font-korean, which is used by the body roles when
+   lang="ko". In English mode no element asks for it, so the file is never
+   downloaded. No unicode-range: Latin and numbers inside Korean copy also
+   use Pretendard so a Korean paragraph is set in one face. */
 @font-face {
 	font-family: 'Pretendard Variable';
 	src: url('https://woong-yu-portfolio.vercel.app/assets/fonts/Pretendard-Variable.woff2') format('woff2');
 	font-weight: 45 930;
 	font-style: normal;
 	font-display: swap;
-	unicode-range:
-		U+1100-11FF,  /* Hangul Jamo */
-		U+3000-303F,  /* CJK symbols & punctuation */
-		U+3130-318F,  /* Hangul Compatibility Jamo */
-		U+A960-A97F,  /* Hangul Jamo Extended-A */
-		U+AC00-D7A3,  /* Hangul Syllables */
-		U+D7B0-D7FF,  /* Hangul Jamo Extended-B */
-		U+FF00-FFEF;  /* Half/Full-width forms */
 }

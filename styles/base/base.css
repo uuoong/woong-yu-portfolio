@@ -1,36 +1,55 @@
 /* ==========================================================================
    Base
    --------------------------------------------------------------------------
-   Document-level defaults. Typography values come only from role tokens in
-   tokens/typography.css; element resets live in base/reset.css.
+   Document-level defaults. Reads tokens only — no raw colors, sizes,
+   durations or z-index values in this file.
+
+   1. Document      4. Media
+   2. Typography    5. Motion safety
+   3. Interaction   6. App shell (scroll container, Lenis)
    ========================================================================== */
 
-/* Document ---------------------------------------------------------------- */
+
+/* 1. Document ------------------------------------------------------------- */
 html,
 body {
-	-ms-overflow-style: none;
-	scrollbar-width: none;
-
 	background-color: var(--color-bg) !important;
 	color: var(--color-fg-primary) !important;
 
 	min-height: 100%;
 	margin: 0;
 	padding: 0;
+
+	/* Scrollbars hidden: Lenis drives scrolling */
+	-ms-overflow-style: none;
+	scrollbar-width: none;
 }
 
 html {
 	/* 100% = the user's browser setting (16px by default). Every rem in the
-	   type scale is relative to this, so do not set a px value here. */
+	   token scales is relative to this, so do not set a px value here. */
 	font-size: 100%;
 	scroll-behavior: auto;
+	-webkit-tap-highlight-color: transparent;
 }
 
-html::-webkit-scrollbar {
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
 	display: none;
 }
 
-/* Typography — body role is the document default; everything inherits it */
+body {
+	height: auto;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+
+/* 2. Typography -----------------------------------------------------------
+   The body role is the document default; everything inherits it.
+   With <html lang="ko"> the body tokens switch to Pretendard (typography.css). */
 body {
 	font-family:    var(--text-body-font);
 	font-size:      var(--text-body-size);
@@ -44,8 +63,6 @@ body {
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
-
-	height: auto;
 }
 
 /* Inline semantics */
@@ -71,27 +88,92 @@ strong {
 	line-break: strict;
 }
 
-body::-webkit-scrollbar {
-	display: none;
+
+/* 3. Interaction ---------------------------------------------------------- */
+:root {
+	accent-color: var(--color-accent);   /* checkbox, radio, range */
+	caret-color: var(--color-fg-accent);
 }
 
-body[data-browser=chrome][data-device=mobile] body[data-is-body-scroller=false] {
-    height: 100vh;
+::selection {
+	background-color: var(--color-selection-bg);
+	color: var(--color-selection-fg);
+}
+
+::placeholder {
+	color: var(--color-fg-tertiary);
+	opacity: 1;
+}
+
+/* Keyboard focus only; mouse clicks show no ring */
+:focus:not(:focus-visible) {
+	outline: none;
+}
+
+:focus-visible {
+	outline: var(--focus-ring-width) solid var(--color-focus-ring);
+	outline-offset: var(--focus-ring-offset);
+}
+
+:where(button, [role='button'], summary, label[for]) {
+	cursor: pointer;
+}
+
+:where(button:disabled, [aria-disabled='true']) {
+	cursor: not-allowed;
+	color: var(--color-fg-disabled);
+}
+
+:where(hr) {
+	height: 0;
+	border: 0;
+	border-top: var(--border-thin) solid var(--color-border);
+	margin: 0;
 }
 
 body[data-enable-interaction=false],
 body[data-enable-interaction=false] * {
-    pointer-events: none !important;
+	pointer-events: none !important;
 }
 
+
+/* 4. Media ---------------------------------------------------------------- */
+:where(img, video, canvas, svg) {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+
+/* 5. Motion safety ---------------------------------------------------------
+   Duration tokens already collapse under reduced motion (motion.css).
+   This net also catches hard-coded CSS animations. JS-driven motion
+   (GSAP, WebGL) must check prefers-reduced-motion itself. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+
+/* 6. App shell ------------------------------------------------------------ */
 main {
-    z-index: 2;
-    min-height: 100svh;
-    position: relative;
+	position: relative;
+	z-index: var(--layer-content);
+	min-height: 100svh;
 }
 
 [data-browser=chrome][data-device=mobile] main {
-    min-height: 100vh;
+	min-height: 100vh;
+}
+
+body[data-browser=chrome][data-device=mobile][data-is-body-scroller=false] {
+	height: 100vh;
 }
 
 .scrollContainer {
@@ -110,18 +192,15 @@ main {
 	background-color: transparent;
 }
 
-.scrollContainer::-webkit-scrollbar-track {
-	background-color: transparent;
-}
-
+.scrollContainer::-webkit-scrollbar-track,
 .scrollContainer::-webkit-scrollbar-thumb {
 	background-color: transparent;
 }
 
 .scrollContainerInner {
-	display: block;
-	z-index: 2;
 	position: relative;
+	z-index: var(--layer-content);
+	display: block;
 }
 
 .scrollContainerInner.hasNextItem {
@@ -129,48 +208,30 @@ main {
 }
 
 .nextProduct {
-	z-index: 1;
+	z-index: var(--layer-raised);
 }
 
 [data-show-main-content=true] #titleHack {
-    display: none !important;
+	display: none !important;
 }
 
-img {
-	-webkit-user-select: none;
-    user-select: none;
-}
-
-button,
-a {
-	outline-style: none;
-}
-
-::selection {
-	background-color: var(--color-fg-primary);
-	color: var(--color-bg);
-}
-
-:focus-visible {
-	outline: 1px solid var(--color-fg-primary);
-}
-
+/* Lenis smooth scroll */
 html.lenis {
-    height: auto;
+	height: auto;
 }
 
 .lenis.lenis-smooth {
-    scroll-behavior: auto;
+	scroll-behavior: auto;
 }
 
 .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
+	overscroll-behavior: contain;
 }
 
 .lenis.lenis-stopped {
-    overflow: hidden;
+	overflow: hidden;
 }
 
 .lenis.lenis-scrolling iframe {
-    pointer-events: none;
+	pointer-events: none;
 }

@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Legacy aliases — DEPRECATED
+   --------------------------------------------------------------------------
+   Old token names still read by styles/components/* and a few JSX inline
+   styles. Each maps to its replacement. When a component is migrated,
+   delete its lines here; when this block is empty, delete the file and its
+   @import in index.css.
+
+   Find remaining uses:  grep -rnE "var\(--(bg|fg-|white|black|overlay|…)" src styles
+   ========================================================================== */
+
+:root {
+	/* Color */
+	--bg:          var(--color-bg);
+	--bg-inverse:  var(--color-bg-invert);
+	--fg-primary:  var(--color-fg-primary);
+	--fg-inverse:  var(--color-fg-invert);
+	--white:       var(--color-white);
+	--black:       var(--color-black);
+	--overlay:     var(--color-bg-overlay);
+	--image-bg:    var(--color-bg-muted);
+
+	/* Typography */
+	--font-primary:           var(--font-sans);
+	--font-secondary:         var(--font-mono);
+	--mono--font-size:        var(--text-caption-size);
+	--letter-spacing-relaxed: var(--letter-spacing-wide);
+
+	/* Layout */
+	--page-gutter:     var(--container-padding);
+	--section-spacing: var(--section-padding);
+
+	/* Motion (old vars.css) */
+	--animation-fast:          var(--duration-base) var(--ease-smooth);
+	--animation-primary:       var(--duration-medium) var(--ease-smooth);
+	--animation-smooth:        var(--duration-slower) var(--ease-smooth);
+	--animation-smooth-faster: var(--duration-slow) var(--ease-smooth);
+	--animation-ease:          var(--duration-medium) ease;
+	--animation-ease-fast:     var(--duration-fast) ease;
+	--stagger-primary:         var(--stagger);
+}

@@ -22,13 +22,18 @@
    h4         Uncut Sans  xl    card / panel title            h4, h5, h6
    lead       Uncut Sans  lg    intro copy, emphasized para   —
    body       Uncut Sans  md    default text                  body, p
+              Pretendard        (lang="ko")
    body-sm    Uncut Sans  sm    secondary text, address       small
+              Pretendard        (lang="ko")
    label      Uncut Sans  xs    buttons, nav, form labels     —
    caption    Paper Mono  2xs   meta, tags, credits, services figcaption
    micro      Paper Mono  3xs   smallest notes, hints         —
 
-   Korean: Pretendard is only in --font-sans, so Hangul renders in Pretendard
-   inside Uncut Sans roles and falls back to the system font elsewhere.
+   Korean (ko/en switch)
+   Korean is never mixed into English text. The language toggle swaps the
+   content and sets <html lang="ko">. Only the body roles (body, body-sm)
+   switch to Pretendard; display, headings, label and caption stay in their
+   Latin faces and are expected to hold English copy in both languages.
 
    Usage
      <h2 class="text-display">…</h2>      visual role ≠ semantic tag
@@ -45,7 +50,12 @@
 		'Uncut Sans', system-ui, sans-serif;
 
 	--font-sans:
-		'Uncut Sans', 'Pretendard Variable',
+		'Uncut Sans',
+		-apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+	/* Korean body text only (see "Korean" below) */
+	--font-korean:
+		'Pretendard Variable', Pretendard,
 		-apple-system, BlinkMacSystemFont, system-ui,
 		'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 
@@ -130,7 +140,7 @@
 	--text-h4-leading:  var(--line-height-snug);
 	--text-h4-tracking: var(--letter-spacing-tight);
 
-	/* Lead / Body — Uncut Sans (+ Pretendard for Hangul) */
+	/* Lead / Body — Uncut Sans */
 	--text-lead-font:     var(--font-sans);
 	--text-lead-size:     var(--font-size-lg);
 	--text-lead-weight:   var(--font-weight-medium);
@@ -173,12 +183,16 @@
 	--text-micro-case:     uppercase;
 }
 
-/* Korean text: taller glyphs need more leading; no negative tracking. */
+/* Korean — body roles only. Set by <html lang="ko"> (or any element with
+   lang="ko"). Other roles keep their Latin faces. */
 :where(:lang(ko)) {
-	--text-lead-leading:     var(--line-height-normal);
-	--text-lead-tracking:    var(--letter-spacing-normal);
-	--text-body-leading:     1.7;
+	--text-body-font:     var(--font-korean);
+	--text-body-leading:  1.7;                        /* taller Hangul glyphs */
+	--text-body-tracking: -0.01em;
+
+	--text-body-sm-font:     var(--font-korean);
 	--text-body-sm-leading:  var(--line-height-relaxed);
+	--text-body-sm-tracking: -0.005em;
 }
 
 
@@ -248,7 +262,7 @@
 	letter-spacing: var(--text-lead-tracking);
 }
 
-.text-body {
+.text-body, :where(p) {
 	font-family:    var(--text-body-font);
 	font-size:      var(--text-body-size);
 	font-weight:    var(--text-body-weight);
@@ -295,14 +309,3 @@
 .text-italic  { font-style: italic; font-variation-settings: 'ital' 11; }
 .text-tabular { font-variant-numeric: tabular-nums; }      /* clocks, counters */
 .text-trim    { text-box: trim-both cap alphabetic; }      /* optical alignment; ignored where unsupported */
-
-
-/* Legacy aliases (deprecated) ---------------------------------------------
-   Still read by styles/components/*. Replace with the tokens on the right,
-   then delete this block. */
-:root {
-	--font-primary:       var(--font-sans);
-	--font-secondary:     var(--font-mono);
-	--mono--font-size:    var(--text-caption-size);
-	--letter-spacing-relaxed: var(--letter-spacing-wide);
-}

@@ -1,11 +1,20 @@
+/* ==========================================================================
+   Entry — import order is the cascade order
+   ========================================================================== */
+
 /* Fonts */
 @import "./fonts.css";
 
-/* Foundation */
+/* Reset */
 @import "./base/reset.css";
-@import "./tokens/vars.css";
+
+/* Tokens — values only, no selectors except :root */
 @import "./tokens/colors.css";
 @import "./tokens/typography.css";
+@import "./tokens/motion.css";
+@import "./tokens/effects.css";
+@import "./tokens/layout.css";
+@import "./tokens/legacy.css";   /* deprecated aliases, remove after migration */
 
 /* Base */
 @import "./base/base.css";

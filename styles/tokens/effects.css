@@ -1,0 +1,67 @@
+/* ==========================================================================
+   Effect Tokens — radius · border · blur · shadow · layer
+   --------------------------------------------------------------------------
+   Values follow the reference site's surfaces: rounded stage, 12px cards,
+   pill buttons, frosted-glass panels with a 1px inner highlight.
+
+   Glass recipe
+     background: var(--color-bg-glass);
+     backdrop-filter: var(--glass-filter);
+     box-shadow: var(--shadow-glass);
+     border-radius: var(--radius-lg);
+   ========================================================================== */
+
+:root {
+	/* Radius */
+	--radius-none: 0;
+	--radius-xs:   0.25rem;   /*  4 — tags, keycaps        */
+	--radius-sm:   0.375rem;  /*  6 — chips, filters       */
+	--radius-md:   0.5rem;    /*  8 — inputs, small cards  */
+	--radius-lg:   0.75rem;   /* 12 — cards, panels        */
+	--radius-xl:   1.25rem;   /* 20 — stage, modal, menu   */
+	--radius-pill: 999px;     /* buttons, toggles          */
+	--radius-full: 50%;       /* dots, avatars             */
+
+	/* Border width */
+	--border-hairline: 0.5px; /* retina hairline, falls back to 1px */
+	--border-thin:     1px;
+	--border-thick:    2px;
+
+	/* Blur */
+	--blur-sm: 8px;
+	--blur-md: 20px;
+	--blur-lg: 30px;
+	--blur-xl: 64px;
+
+	--glass-filter: blur(var(--blur-lg)) saturate(130%);
+
+	/* Shadow — color derives from the theme ink, so it works in both themes */
+	--shadow-color: color-mix(in oklch, var(--color-black) 10%, transparent);
+	--shadow-highlight: color-mix(in oklch, var(--color-white) 15%, transparent);
+
+	--shadow-sm: 0 2px 8px var(--shadow-color);
+	--shadow-md: 0 6px 20px var(--shadow-color);
+	--shadow-lg: 0 12px 30px var(--shadow-color);
+
+	/* Inner edge of glass surfaces: top light + hairline ring */
+	--shadow-glass:
+		inset 0 1px 0 var(--shadow-highlight),
+		inset 0 0 0 var(--border-hairline) var(--tint-12);
+	--shadow-glass-raised: var(--shadow-glass), var(--shadow-lg);
+
+	/* Focus ring (used by base.css :focus-visible) */
+	--focus-ring-width:  var(--border-thick);
+	--focus-ring-offset: 4px;
+
+	/* Layers — named so stacking order is readable in one place */
+	--layer-below:   -1;
+	--layer-base:     0;
+	--layer-raised:   1;   /* cards over media            */
+	--layer-content:  2;   /* main                        */
+	--layer-sticky:  10;   /* sticky headers              */
+	--layer-nav:     20;   /* navigation                  */
+	--layer-overlay: 30;   /* drawer, menu scrim          */
+	--layer-modal:   40;   /* dialogs                     */
+	--layer-toast:   50;
+	--layer-cursor:  100;  /* custom cursor, always top   */
+}

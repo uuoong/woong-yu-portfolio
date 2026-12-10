@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Motion Tokens
+   --------------------------------------------------------------------------
+   1. Primitive — easing curves and a duration scale.
+   2. Semantic  — what the motion is for (hover, reveal, page …).
+                  Components use these; retune a whole interaction type here.
+
+   Reduced motion: durations collapse to ~0 at the token level, so every
+   transition/animation built from these tokens respects the OS setting
+   without extra media queries in components.
+
+   Usage
+     transition: opacity var(--motion-hover);
+     transition: transform var(--motion-reveal), opacity var(--motion-fade);
+     transition-delay: calc(var(--stagger) * var(--i));   (set --i per item)
+   ========================================================================== */
+
+
+/* 1. Primitive ------------------------------------------------------------ */
+:root {
+	/* Easing — https://easings.net names in comments */
+	--ease-linear:   linear;
+	--ease-standard: cubic-bezier(0.2, 0, 0, 1);          /* UI default, quick settle */
+	--ease-out:      cubic-bezier(0.22, 1, 0.36, 1);      /* easeOutQuint — reveals, entrances */
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);       /* easeOutExpo — large moves, menus */
+	--ease-in:       cubic-bezier(0.64, 0, 0.78, 0);      /* easeInQuint — exits */
+	--ease-in-out:   cubic-bezier(0.7, 0, 0.2, 1);        /* symmetric — slides, wipes */
+	--ease-smooth:   cubic-bezier(0.62, 0.05, 0.01, 0.99);/* signature curve — page transitions */
+
+	/* Spring — overshoots ~12% then settles. Use with --duration-slow or longer.
+	   Browsers without linear() ignore the declaration and fall back to `ease`. */
+	--ease-spring: linear(
+		0, 0.112, 0.355, 0.624, 0.851, 1.009, 1.096, 1.126, 1.117, 1.088,
+		1.054, 1.023, 1.002, 0.989, 0.984, 0.985, 0.988, 0.992, 0.996, 0.999,
+		1.001, 1.002, 1.002, 1.002, 1
+	);
+
+	/* Duration */
+	--duration-instant: 100ms;
+	--duration-fast:    200ms;
+	--duration-base:    400ms;
+	--duration-medium:  650ms;
+	--duration-slow:    900ms;
+	--duration-slower:  1400ms;
+
+	/* Stagger step for lists and split text */
+	--stagger: 70ms;
+}
+
+
+/* 2. Semantic (duration + easing pairs) ----------------------------------- */
+:root {
+	--motion-hover:  var(--duration-fast)   var(--ease-standard); /* color, bg, opacity on hover */
+	--motion-press:  var(--duration-instant) var(--ease-standard);/* scale on :active */
+	--motion-fade:   var(--duration-base)   var(--ease-standard); /* show / hide */
+	--motion-reveal: var(--duration-slow)   var(--ease-out);      /* scroll reveal, image in */
+	--motion-move:   var(--duration-medium) var(--ease-out-expo); /* panels, drawer, menu */
+	--motion-exit:   var(--duration-base)   var(--ease-in);       /* leave before an enter */
+	--motion-page:   var(--duration-slower) var(--ease-smooth);   /* route / page transition */
+	--motion-theme:  var(--duration-base)   var(--ease-standard); /* light ↔ dark */
+}
+
+
+/* Reduced motion ---------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--duration-instant: 1ms;
+		--duration-fast:    1ms;
+		--duration-base:    1ms;
+		--duration-medium:  1ms;
+		--duration-slow:    1ms;
+		--duration-slower:  1ms;
+		--stagger: 0ms;
+	}
+}
