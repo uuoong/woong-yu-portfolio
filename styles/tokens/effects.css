@@ -35,7 +35,7 @@
 
 	--glass-filter: blur(var(--blur-lg)) saturate(130%);
 
-	/* Shadow — color derives from the theme ink, so it works in both themes */
+	/* Shadow — fixed ink colors, read the same on light and dark surfaces */
 	--shadow-color: color-mix(in oklch, var(--color-black) 10%, transparent);
 	--shadow-highlight: color-mix(in oklch, var(--color-white) 15%, transparent);
 
@@ -46,7 +46,7 @@
 	/* Inner edge of glass surfaces: top light + hairline ring */
 	--shadow-glass:
 		inset 0 1px 0 var(--shadow-highlight),
-		inset 0 0 0 var(--border-hairline) var(--tint-12);
+		inset 0 0 0 var(--border-hairline) var(--shadow-highlight);
 	--shadow-glass-raised: var(--shadow-glass), var(--shadow-lg);
 
 	/* Focus ring (used by base.css :focus-visible) */

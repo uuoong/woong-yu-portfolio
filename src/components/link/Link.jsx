@@ -17,8 +17,6 @@ const Link = forwardRef(
             ariaLabel,
             onClick,
             disableOpenNewTab = false,
-            disableThemeAttribute,
-            dataTheme,
             style,
         },
         ref
@@ -62,10 +60,9 @@ const Link = forwardRef(
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                     onClick={(e) => onClick?.(e)}
-                    {...(!disableThemeAttribute && { "data-themed": "color" })}
                 >
                     {label && !children && !linkOnly && (
-                        <span data-themed="color">{label}</span>
+                        <span>{label}</span>
                     )}
                     {children}
                 </a>
@@ -99,9 +96,6 @@ const Link = forwardRef(
                 },
                 onMouseEnter: handleMouseEnter,
                 onMouseLeave: handleMouseLeave,
-                ...(!disableThemeAttribute && {
-                    "data-themed": dataTheme || "color",
-                }),
             }
             const handleClick = (e) => {
                 onClick?.(e)

@@ -74,14 +74,14 @@ const Clock = ({ className }) => {
 
     return (
         <span className="Clock">
-            <span data-themed="color" className="Clock_time">
+            <span className="Clock_time">
                 <span className="Clock_time__hour">{time.hour}</span>
                 <span className="Clock_time__color" ref={colonRef}>
                     :
                 </span>
                 <span className="Clock_time__minutes">{time.minutes}</span>
             </span>
-            <span data-themed="color" className="Clock_time__title">
+            <span className="Clock_time__title">
                 {navigationData?.location}
             </span>
         </span>

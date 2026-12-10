@@ -132,7 +132,6 @@ const ContentMask = forwardRef(
                             ref={(node) => {
                                 innerRefs.current[i] = node
                             }}
-                            data-themed="color"
                             style={getInnerStyle()}
                         >
                             {line}

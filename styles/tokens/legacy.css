@@ -2,7 +2,7 @@
    Legacy aliases — DEPRECATED
    --------------------------------------------------------------------------
    Old token names still read by styles/components/* and a few JSX inline
-   styles. Each maps to its replacement. When a component is migrated,
+   styles (whole codebase is being rewritten; delete with it). Each maps to its replacement. When a component is migrated,
    delete its lines here; when this block is empty, delete the file and its
    @import in index.css.
 

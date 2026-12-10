@@ -58,7 +58,6 @@ const PageTransition = ({ className, style, children }) => {
                     animate="enter"
                     exit="exit"
                     variants={ANIMATION}
-                    data-themed="background-color"
                     key={currentPath}
                     className={`page ${pageIsTransitioning ? "pageIsTransitioning" : ""}`}
                     style={{ backgroundColor: "var(--bg)" }}

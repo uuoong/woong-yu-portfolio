@@ -46,6 +46,12 @@ body {
 	display: none !important;
 }
 
+/* A surface paints itself; components only add radius, padding, layout */
+:where([data-surface]) {
+	background-color: var(--color-bg);
+	color: var(--color-fg-primary);
+}
+
 
 /* 2. Typography -----------------------------------------------------------
    The body role is the document default; everything inherits it.

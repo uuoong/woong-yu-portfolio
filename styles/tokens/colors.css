@@ -1,24 +1,29 @@
 /* ==========================================================================
    Color Tokens
    --------------------------------------------------------------------------
+   One palette, no theme switching. Like the reference site, the page is a
+   light "paper" surface with dark panels placed on it (header, case-study
+   blocks, media frames).
+
    1. Primitive — a few source colors stored as OKLCH channels.
-                  Everything else is derived from these, so changing the
-                  palette means editing this block only.
-   2. Theme     — the only tokens that differ per theme (light-dark()).
-   3. Semantic  — role tokens components use. Derived from the theme tokens
-                  with color-mix(), so they follow the theme automatically.
+                  Changing the palette means editing this block only.
+   2. Surface   — the base pair (bg / fg) of a surface. Light by default;
+                  [data-surface="dark"] switches a subtree to the dark pair.
+   3. Semantic  — role tokens components use. Derived from the surface pair
+                  with color-mix(), and recomputed on every surface element,
+                  so a dark panel gets correct tints, borders and text
+                  colors automatically.
+
+   Usage
+     <section data-surface="dark" class="case-panel"> … </section>
+     .case-panel { background: var(--color-bg); color: var(--color-fg); }
 
    Rules
-   - Components read semantic tokens only (--color-bg, --color-fg, …).
+   - Components read semantic tokens only (--color-bg, --color-fg-*, …).
    - Need a transparent version? Use a tint token or
      color-mix(in oklch, var(--color-fg) 12%, transparent).
    - Need a new accent? Change --accent-l / -c / -h; hover, subtle and text
      variants are calculated from them.
-
-   Theme order: user's choice (data-theme) > OS/browser setting > light.
-   - <html> without data-theme  → follows the system; no preference = light
-   - <html data-theme="light">  → light, whatever the system says
-   - <html data-theme="dark">   → dark, whatever the system says
    ========================================================================== */
 
 
@@ -41,7 +46,7 @@
 	--color-black: oklch(var(--oklch-black));
 	--color-white: oklch(var(--oklch-white));
 
-	/* Neutral scale — mixed between light and black, theme-independent.
+	/* Neutral scale — mixed between light and black, same on every surface.
 	   Use for fixed surfaces (image placeholders, media UI), not for text. */
 	--gray-50:  color-mix(in oklch, var(--color-light), var(--color-black)  5%);
 	--gray-100: color-mix(in oklch, var(--color-light), var(--color-black) 10%);
@@ -62,24 +67,57 @@
 }
 
 
-/* 2. Theme ---------------------------------------------------------------- */
+/* 2. Surface -------------------------------------------------------------- */
 :root {
-	color-scheme: light dark;
+	color-scheme: light;   /* native controls & scrollbars match the surface */
 
-	--color-bg:          light-dark(var(--color-light), var(--color-black));
-	--color-fg:          light-dark(var(--color-dark),  var(--color-light));
-	--color-bg-elevated: light-dark(var(--color-white), oklch(var(--oklch-dark)));
-	--color-accent-text: light-dark(var(--accent-deep), var(--accent));
+	--color-bg:          var(--color-light);
+	--color-bg-elevated: var(--color-white);
+	--color-fg:          var(--color-dark);
+	--color-accent-text: var(--accent-deep);   /* neon yellow is unreadable on light */
+
+	--color-ch-identifier:  oklch(27.8% 0.030 256.8);
+	--color-ch-keyword:     oklch(45.5% 0.171 13.7);
+	--color-ch-class:       oklch(48.8% 0.217 264.4);
+	--color-ch-function:    oklch(50.0% 0.119 242.7);
+	--color-ch-property:    oklch(43.2% 0.086 166.9);
+	--color-ch-string:      oklch(43.2% 0.086 166.9);
+	--color-ch-number:      oklch(42.4% 0.181 265.6);
+	--color-ch-entity:      oklch(47.3% 0.125 46.2);
+	--color-ch-jsxliterals: oklch(49.1% 0.241 292.6);
+	--color-ch-comment:     oklch(55.1% 0.023 264.4);
+	--color-ch-sign:        oklch(50.5% 0.190 27.5);
 }
 
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"]  { color-scheme: dark; }
+[data-surface="dark"] {
+	color-scheme: dark;
+
+	--color-bg:          var(--color-black);
+	--color-bg-elevated: oklch(var(--oklch-dark));
+	--color-fg:          var(--color-light);
+	--color-accent-text: var(--accent);
+
+	--color-ch-identifier:  oklch(92.8% 0.006 264.5);
+	--color-ch-keyword:     oklch(72.5% 0.175 349.8);
+	--color-ch-class:       oklch(80.9% 0.096 251.8);
+	--color-ch-function:    oklch(82.8% 0.101 230.3);
+	--color-ch-property:    oklch(87.1% 0.136 154.4);
+	--color-ch-string:      oklch(87.1% 0.136 154.4);
+	--color-ch-number:      oklch(71.4% 0.143 254.6);
+	--color-ch-entity:      oklch(92.4% 0.115 95.7);
+	--color-ch-jsxliterals: oklch(81.1% 0.101 293.6);
+	--color-ch-comment:     oklch(71.4% 0.019 261.3);
+	--color-ch-sign:        oklch(80.8% 0.103 19.6);
+}
 
 
-/* 3. Semantic ------------------------------------------------------------- */
-:root {
+/* 3. Semantic --------------------------------------------------------------
+   Declared on every surface so color-mix() re-resolves against that
+   surface's bg / fg (custom properties inherit computed values). */
+:root,
+[data-surface] {
 	/* Tints — foreground at fixed opacity. Overlays, hairlines, hover fills.
-	   They flip with the theme because --color-fg does. */
+	   They follow the surface because --color-fg does. */
 	--tint-4:  color-mix(in oklch, var(--color-fg)  4%, transparent);
 	--tint-8:  color-mix(in oklch, var(--color-fg)  8%, transparent);
 	--tint-12: color-mix(in oklch, var(--color-fg) 12%, transparent);
@@ -93,14 +131,14 @@
 	--shade-60: color-mix(in oklch, var(--color-bg) 60%, transparent);
 	--shade-80: color-mix(in oklch, var(--color-bg) 80%, transparent);
 
-	/* Background                                              */
+	/* Background */
 	--color-bg-subtle:   var(--tint-4);                     /* section band, input   */
 	--color-bg-muted:    var(--tint-8);                     /* hover, placeholder    */
 	--color-bg-invert:   var(--color-fg);
-	--color-bg-overlay:  color-mix(in oklch, var(--color-black) 55%, transparent); /* modal scrim, both themes */
+	--color-bg-overlay:  color-mix(in oklch, var(--color-black) 55%, transparent); /* modal scrim, any surface */
 	--color-bg-glass:    var(--shade-60);                   /* with --blur-* */
 
-	/* Foreground — contrast vs --color-bg (measured): light · dark */
+	/* Foreground — contrast vs --color-bg (measured): light · dark surface */
 	--color-fg-primary:   var(--color-fg);                  /* 12.2 · 16.1 */
 	--color-fg-secondary: var(--tint-70);                   /*  5.1 ·  8.1 body-safe */
 	--color-fg-tertiary:  var(--tint-50);                   /*  2.9 ·  4.6 meta, captions */
@@ -124,47 +162,8 @@
 	--color-selection-bg:  var(--color-accent);
 	--color-selection-fg:  var(--color-on-accent);
 
-	/* Code Highlighter */
+	/* Code Highlighter (values per surface above) */
 	--color-ch-background:  var(--color-bg-subtle);
-	--color-ch-identifier:  light-dark(oklch(27.8% 0.030 256.8), oklch(92.8% 0.006 264.5));
-	--color-ch-keyword:     light-dark(oklch(45.5% 0.171 13.7),  oklch(72.5% 0.175 349.8));
-	--color-ch-class:       light-dark(oklch(48.8% 0.217 264.4), oklch(80.9% 0.096 251.8));
-	--color-ch-function:    light-dark(oklch(50.0% 0.119 242.7), oklch(82.8% 0.101 230.3));
-	--color-ch-property:    light-dark(oklch(43.2% 0.086 166.9), oklch(87.1% 0.136 154.4));
-	--color-ch-string:      light-dark(oklch(43.2% 0.086 166.9), oklch(87.1% 0.136 154.4));
-	--color-ch-number:      light-dark(oklch(42.4% 0.181 265.6), oklch(71.4% 0.143 254.6));
-	--color-ch-entity:      light-dark(oklch(47.3% 0.125 46.2),  oklch(92.4% 0.115 95.7));
-	--color-ch-jsxliterals: light-dark(oklch(49.1% 0.241 292.6), oklch(81.1% 0.101 293.6));
-	--color-ch-comment:     light-dark(oklch(55.1% 0.023 264.4), oklch(71.4% 0.019 261.3));
-	--color-ch-sign:        light-dark(oklch(50.5% 0.190 27.5),  oklch(80.8% 0.103 19.6));
 	--color-ch-break: transparent;
 	--color-ch-space: transparent;
-}
-
-
-/* Fallback: no light-dark() (Safari < 17.5, Chrome < 123, Firefox < 120) --
-   Only the theme tokens need redefining; semantic tokens derive from them.
-   Light theme only, so the page stays readable instead of losing its colors. */
-@supports not (color: light-dark(#000, #fff)) {
-	:root,
-	:root[data-theme] {
-		color-scheme: light;
-
-		--color-bg:          var(--color-light);
-		--color-fg:          var(--color-dark);
-		--color-bg-elevated: var(--color-white);
-		--color-accent-text: var(--accent-deep);
-
-		--color-ch-identifier:  oklch(27.8% 0.030 256.8);
-		--color-ch-keyword:     oklch(45.5% 0.171 13.7);
-		--color-ch-class:       oklch(48.8% 0.217 264.4);
-		--color-ch-function:    oklch(50.0% 0.119 242.7);
-		--color-ch-property:    oklch(43.2% 0.086 166.9);
-		--color-ch-string:      oklch(43.2% 0.086 166.9);
-		--color-ch-number:      oklch(42.4% 0.181 265.6);
-		--color-ch-entity:      oklch(47.3% 0.125 46.2);
-		--color-ch-jsxliterals: oklch(49.1% 0.241 292.6);
-		--color-ch-comment:     oklch(55.1% 0.023 264.4);
-		--color-ch-sign:        oklch(50.5% 0.190 27.5);
-	}
 }

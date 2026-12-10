@@ -57,7 +57,6 @@
 	--motion-move:   var(--duration-medium) var(--ease-out-expo); /* panels, drawer, menu */
 	--motion-exit:   var(--duration-base)   var(--ease-in);       /* leave before an enter */
 	--motion-page:   var(--duration-slower) var(--ease-smooth);   /* route / page transition */
-	--motion-theme:  var(--duration-base)   var(--ease-standard); /* light ↔ dark */
 }
 
 

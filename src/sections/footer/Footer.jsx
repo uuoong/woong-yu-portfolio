@@ -33,7 +33,7 @@ const Footer = ({ className }) => {
     return (
         <footer className="Footer" ref={containerRef}>
             <div className="Footer_grid">
-                <p className="Footer_aboutTitle" data-themed="color">
+                <p className="Footer_aboutTitle">
                     <ContentMask element="span" ref={title1Ref} animateInView>
                         <span>{drawerData?.titleType}</span>
                     </ContentMask>
@@ -50,13 +50,13 @@ const Footer = ({ className }) => {
                         >
                             {navigationData?.title}
                         </Link>
-                        <span className="Footer_copyright" data-themed="color">
+                        <span className="Footer_copyright">
                             {drawerData?.copyright}
                         </span>
                     </ContentMask>
                 </p>
 
-                <p className="Footer_contactTitle" data-themed="color">
+                <p className="Footer_contactTitle">
                     <ContentMask element="span" ref={title3Ref} animateInView>
                         <span className="Footer_contactTitle__contactText">
                             Contact
@@ -66,7 +66,6 @@ const Footer = ({ className }) => {
                                 linkType: "external",
                                 link: `mailto:${drawerData?.contactEmail}`,
                             }}
-                            disableThemeAttribute
                         >
                             <span>{drawerData?.contactEmail}</span>
                         </Link>
@@ -75,7 +74,7 @@ const Footer = ({ className }) => {
 
                 <p className="Footer_locationTitle">
                     <ContentMask element="span" animateInView ref={title4Ref}>
-                        <span data-themed="color">
+                        <span>
                             {drawerData?.titleLocation}
                         </span>
                     </ContentMask>
@@ -115,10 +114,8 @@ const FooterLinkWithArrow = ({ link }) => {
             <Link
                 className="Footer_linkWithArrow__link"
                 link={link}
-                disableThemeAttribute
             >
                 <span
-                    data-themed="color"
                     className="Footer_linkWithArrow__linkLabel"
                 >
                     {link.label}
