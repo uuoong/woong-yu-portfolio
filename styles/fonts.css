@@ -1,18 +1,64 @@
-/* Gambarino */
+/* ==========================================================================
+   Font Faces
+   --------------------------------------------------------------------------
+   Files: /assets/fonts  (served from the Vercel deployment, CORS enabled)
+
+   Family          File                         Axis / weight   Role
+   --------------  ---------------------------  --------------  -----------------------
+   Distro          Distro-Bold.woff2            700 (static)    Display, Heading 1
+   Uncut Sans      UncutSans-Variable.woff2     wght 300–700    Default, body, UI
+                                                ital 0–11
+   Paper Mono      PaperMono-Variable.woff2     wght 100–800    Caption, smallest text
+   Pretendard      Pretendard-Variable.woff2    wght 45–930     Hangul fallback for
+                                                                Uncut Sans only
+
+   Family names here are the single source of truth: tokens/typography.css
+   builds every font stack from them.
+   ========================================================================== */
+
+/* Distro — display face, one static weight */
 @font-face {
-	font-family: 'Gambarino';
-	src: url('https://woong-yu-portfolio.vercel.app/assets/fonts/Gambarino-Regular.woff2') format('woff2');
-	font-weight: 400;
+	font-family: 'Distro';
+	src: url('https://woong-yu-portfolio.vercel.app/assets/fonts/Distro-Bold.woff2') format('woff2');
+	font-weight: 700;
 	font-style: normal;
 	font-display: swap;
 }
 
-/* Pretendard — 한글이 있을 때만 로드 */
+/* Uncut Sans — base / body face.
+   Italic comes from the 'ital' axis (0–11); see `em, i` in base.css. */
+@font-face {
+	font-family: 'Uncut Sans';
+	src: url('https://woong-yu-portfolio.vercel.app/assets/fonts/UncutSans-Variable.woff2') format('woff2');
+	font-weight: 300 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Paper Mono — captions and the smallest sizes */
+@font-face {
+	font-family: 'Paper Mono';
+	src: url('https://woong-yu-portfolio.vercel.app/assets/fonts/PaperMono-Variable.woff2') format('woff2');
+	font-weight: 100 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Pretendard — Hangul only.
+   unicode-range keeps the 2 MB file from loading on pages without Korean.
+   Used only in the --font-sans stack (Korean/Latin mixing in body text). */
 @font-face {
 	font-family: 'Pretendard Variable';
 	src: url('https://woong-yu-portfolio.vercel.app/assets/fonts/Pretendard-Variable.woff2') format('woff2');
-	font-weight: 45 920;
+	font-weight: 45 930;
 	font-style: normal;
 	font-display: swap;
-	unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+	unicode-range:
+		U+1100-11FF,  /* Hangul Jamo */
+		U+3000-303F,  /* CJK symbols & punctuation */
+		U+3130-318F,  /* Hangul Compatibility Jamo */
+		U+A960-A97F,  /* Hangul Jamo Extended-A */
+		U+AC00-D7A3,  /* Hangul Syllables */
+		U+D7B0-D7FF,  /* Hangul Jamo Extended-B */
+		U+FF00-FFEF;  /* Half/Full-width forms */
 }
