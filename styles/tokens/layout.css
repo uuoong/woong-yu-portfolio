@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Layout Tokens — viewport · space · grid · sizes
+   --------------------------------------------------------------------------
+   Two kinds of spacing:
+   - --space-*  fixed rem steps (4px base) for component internals
+                (padding, gaps between label and icon …)
+   - --gap-*    fluid, derived from --unit, for page rhythm
+                (grid gutters, section spacing)
+   ========================================================================== */
+
+/* Viewport height ---------------------------------------------------------
+   Touch devices get a fixed fallback (JS may update --vh-in-px);
+   pointer devices use the small-viewport unit. */
+:root {
+	--vh-in-px: 8px;
+	--vh: var(--vh-in-px);
+}
+
+@media (hover: hover) {
+	:root { --vh: 1vh; }
+
+	@supports (height: 1svh) {
+		:root { --vh: 1svh; }
+	}
+}
+
+
+/* Space (fixed) ----------------------------------------------------------- */
+:root {
+	--space-0:   0;
+	--space-1:   0.25rem;  /*   4 */
+	--space-2:   0.5rem;   /*   8 */
+	--space-3:   0.75rem;  /*  12 */
+	--space-4:   1rem;     /*  16 */
+	--space-5:   1.25rem;  /*  20 */
+	--space-6:   1.5rem;   /*  24 */
+	--space-8:   2rem;     /*  32 */
+	--space-10:  2.5rem;   /*  40 */
+	--space-12:  3rem;     /*  48 */
+	--space-16:  4rem;     /*  64 */
+	--space-20:  5rem;     /*  80 */
+	--space-24:  6rem;     /*  96 */
+	--space-32:  8rem;     /* 128 */
+}
+
+
+/* Rhythm (fluid) ---------------------------------------------------------- */
+:root {
+	/* Base unit: 80px → 160px with the viewport */
+	--unit: clamp(5rem, 7.5vw, 10rem);
+
+	--gap:    calc(var(--unit) * 0.2);
+	--gap-s:  calc(var(--gap) * 0.66);
+	--gap-l:  calc(var(--gap) * 2);
+	--gap-xl: calc(var(--gap) * 3);
+
+	--row-gap: var(--gap);
+	--col-gap: var(--gap);
+
+	--container-padding: var(--gap);
+	--section-padding:   calc(var(--unit) * 1.25);
+}
+
+
+/* Grid -------------------------------------------------------------------- */
+:root {
+	--main-grid-columns: 12;
+	--main-grid-gap: var(--gap);
+	--main-grid-column-width: calc(
+		(99.99vw - var(--container-padding) * 2) / var(--main-grid-columns)
+		- var(--main-grid-gap) * (var(--main-grid-columns) - 1) / var(--main-grid-columns)
+	);
+
+	--content-max-width: 90rem;   /* 1440 */
+	--measure:           65ch;    /* readable line length for body text */
+}
+
+@media (max-width: 1024px) {
+	:root {
+		--container-padding: var(--col-gap);
+		--main-grid-columns: 6;
+	}
+}
+
+@media (max-width: 540px) {
+	:root {
+		--main-grid-columns: 4;
+	}
+}
+
+
+/* Component sizes --------------------------------------------------------- */
+:root {
+	--btn-height:     2.75em;
+	--nav-height:     calc(1.1em * 1.1 * 1.4 + var(--gap) * 2);
+	--nav-bar-height: calc(var(--btn-height) + var(--row-gap) * 2);
+	--stage-inset:    var(--space-1);   /* frame around the page (reference: 4px) */
+	--hit-target:     2.75rem;          /* 44px min touch target */
+}

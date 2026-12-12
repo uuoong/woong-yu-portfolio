@@ -1,104 +1,186 @@
 /* ==========================================================================
    Color Tokens
    --------------------------------------------------------------------------
-   1. Primitive  — three colors, stored as OKLCH channels (L C H)
-                   so any opacity is one line: oklch(var(--oklch-dark) / 0.5)
-   2. Semantic   — role tokens, resolved per theme with light-dark()
+   One palette, no theme switching. Like the reference site, the page is a
+   light "paper" surface with dark panels placed on it (header, case-study
+   blocks, media frames).
 
-   Theme order: user's choice (data-theme) > OS/browser setting > light.
-   - <html> without data-theme  → follows the system; no preference = light
-   - <html data-theme="light">  → light, whatever the system says
-   - <html data-theme="dark">   → dark, whatever the system says
-   Browsers without light-dark() get the light theme (fallback at the bottom).
+   1. Primitive — a few source colors stored as OKLCH channels.
+                  Changing the palette means editing this block only.
+   2. Surface   — the base pair (bg / fg) of a surface. Light by default;
+                  [data-surface="dark"] switches a subtree to the dark pair.
+   3. Semantic  — role tokens components use. Derived from the surface pair
+                  with color-mix(), and recomputed on every surface element,
+                  so a dark panel gets correct tints, borders and text
+                  colors automatically.
+
+   Usage
+     <section data-surface="dark" class="case-panel"> … </section>
+     .case-panel { background: var(--color-bg); color: var(--color-fg); }
+
+   Rules
+   - Components read semantic tokens only (--color-bg, --color-fg-*, …).
+   - Need a transparent version? Use a tint token or
+     color-mix(in oklch, var(--color-fg) 12%, transparent).
+   - Need a new accent? Change --accent-l / -c / -h; hover, subtle and text
+     variants are calculated from them.
    ========================================================================== */
+
 
 /* 1. Primitive ------------------------------------------------------------ */
 :root {
-	--oklch-light: 93.73% 0.0071 88.6;   /* #ECEAE5 */
-	--oklch-dark:  27.81% 0.0036 286.2;  /* #28282A */
-	--oklch-black: 16.44% 0 0;           /* #0E0E0E */
+	/* Surfaces — taken from the reference site, pure neutral */
+	--oklch-paper:      98.51% 0 0;          /* #FAFAFA  page */
+	--oklch-night:      15.91% 0 0;          /* #0D0D0D  dark panel */
+	--oklch-night-high: 22.64% 0 0;          /* #1C1C1C  card on a dark panel */
+	--oklch-night-top:  27.27% 0 0;          /* #272727  chip / logo tile */
 
-	--color-light: oklch(var(--oklch-light));
-	--color-dark:  oklch(var(--oklch-dark));
-	--color-black: oklch(var(--oklch-black));
+	/* Text — never pure black/white. A faint cool tint (shared hue) keeps
+	   both inks crisp against the neutral surfaces without looking grey. */
+	--ink-h: 286;
+	--oklch-ink:   21% 0.006 var(--ink-h);   /* ≈ #18181B  text on paper  */
+	--oklch-chalk: 94.5% 0.004 var(--ink-h); /* ≈ #EBEBEE  text on night  */
+
+	/* Pure values — shadows, scrims, overlays only. Not for text. */
+	--oklch-black: 0% 0 0;
+	--oklch-white: 100% 0 0;
+
+	/* Accent (point color) — neon yellow from the reference.
+	   Split into L / C / H so every variant can be calculated. */
+	--accent-l: 96.06%;
+	--accent-c: 0.1942;
+	--accent-h: 113.3;                   /* #F3FF47 */
+
+	--color-paper:      oklch(var(--oklch-paper));
+	--color-night:      oklch(var(--oklch-night));
+	--color-night-high: oklch(var(--oklch-night-high));
+	--color-night-top:  oklch(var(--oklch-night-top));
+	--color-ink:        oklch(var(--oklch-ink));
+	--color-chalk:      oklch(var(--oklch-chalk));
+	--color-black:      oklch(var(--oklch-black));
+	--color-white:      oklch(var(--oklch-white));
+
+	/* Neutral scale — paper → night, same on every surface.
+	   Use for fixed fills (image placeholders, media UI), not for text. */
+	--gray-50:  color-mix(in oklch, var(--color-paper), var(--color-night)  5%);
+	--gray-100: color-mix(in oklch, var(--color-paper), var(--color-night) 10%);
+	--gray-200: color-mix(in oklch, var(--color-paper), var(--color-night) 20%);
+	--gray-300: color-mix(in oklch, var(--color-paper), var(--color-night) 30%);
+	--gray-400: color-mix(in oklch, var(--color-paper), var(--color-night) 40%);
+	--gray-500: color-mix(in oklch, var(--color-paper), var(--color-night) 50%);
+	--gray-600: color-mix(in oklch, var(--color-paper), var(--color-night) 60%);
+	--gray-700: color-mix(in oklch, var(--color-paper), var(--color-night) 70%);
+	--gray-800: color-mix(in oklch, var(--color-paper), var(--color-night) 80%);
+	--gray-900: color-mix(in oklch, var(--color-paper), var(--color-night) 90%);
+	--gray-950: color-mix(in oklch, var(--color-paper), var(--color-night) 95%);
+
+	/* Accent variants */
+	--accent:        oklch(var(--accent-l) var(--accent-c) var(--accent-h));
+	--accent-hover:  oklch(calc(var(--accent-l) - 6%) var(--accent-c) var(--accent-h));
+	--accent-deep:   oklch(45% calc(var(--accent-c) * 0.5) var(--accent-h)); /* readable on light bg */
 }
 
-/* 2. Semantic ------------------------------------------------------------- */
+
+/* 2. Surface -------------------------------------------------------------- */
 :root {
-	color-scheme: light dark;
+	color-scheme: light;   /* native controls & scrollbars match the surface */
+
+	--color-bg:          var(--color-paper);
+	--color-bg-elevated: var(--color-white);      /* cards on paper */
+	--color-bg-raised:   var(--gray-100);
+	--color-fg:          var(--color-ink);
+	--color-accent-text: var(--accent-deep);   /* neon yellow is unreadable on light */
+
+	--color-ch-identifier:  oklch(27.8% 0.030 256.8);
+	--color-ch-keyword:     oklch(45.5% 0.171 13.7);
+	--color-ch-class:       oklch(48.8% 0.217 264.4);
+	--color-ch-function:    oklch(50.0% 0.119 242.7);
+	--color-ch-property:    oklch(43.2% 0.086 166.9);
+	--color-ch-string:      oklch(43.2% 0.086 166.9);
+	--color-ch-number:      oklch(42.4% 0.181 265.6);
+	--color-ch-entity:      oklch(47.3% 0.125 46.2);
+	--color-ch-jsxliterals: oklch(49.1% 0.241 292.6);
+	--color-ch-comment:     oklch(55.1% 0.023 264.4);
+	--color-ch-sign:        oklch(50.5% 0.190 27.5);
+}
+
+[data-surface="dark"] {
+	color-scheme: dark;
+
+	--color-bg:          var(--color-night);
+	--color-bg-elevated: var(--color-night-high);
+	--color-bg-raised:   var(--color-night-top);
+	--color-fg:          var(--color-chalk);
+	--color-accent-text: var(--accent);
+
+	--color-ch-identifier:  oklch(92.8% 0.006 264.5);
+	--color-ch-keyword:     oklch(72.5% 0.175 349.8);
+	--color-ch-class:       oklch(80.9% 0.096 251.8);
+	--color-ch-function:    oklch(82.8% 0.101 230.3);
+	--color-ch-property:    oklch(87.1% 0.136 154.4);
+	--color-ch-string:      oklch(87.1% 0.136 154.4);
+	--color-ch-number:      oklch(71.4% 0.143 254.6);
+	--color-ch-entity:      oklch(92.4% 0.115 95.7);
+	--color-ch-jsxliterals: oklch(81.1% 0.101 293.6);
+	--color-ch-comment:     oklch(71.4% 0.019 261.3);
+	--color-ch-sign:        oklch(80.8% 0.103 19.6);
+}
+
+
+/* 3. Semantic --------------------------------------------------------------
+   Declared on every surface so color-mix() re-resolves against that
+   surface's bg / fg (custom properties inherit computed values). */
+:root,
+[data-surface] {
+	/* Tints — foreground at fixed opacity. Overlays, hairlines, hover fills.
+	   They follow the surface because --color-fg does. */
+	--tint-4:  color-mix(in oklch, var(--color-fg)  4%, transparent);
+	--tint-8:  color-mix(in oklch, var(--color-fg)  8%, transparent);
+	--tint-12: color-mix(in oklch, var(--color-fg) 12%, transparent);
+	--tint-20: color-mix(in oklch, var(--color-fg) 20%, transparent);
+	--tint-30: color-mix(in oklch, var(--color-fg) 30%, transparent);
+	--tint-50: color-mix(in oklch, var(--color-fg) 50%, transparent);
+	--tint-70: color-mix(in oklch, var(--color-fg) 70%, transparent);
+
+	/* Shades — background at fixed opacity (scrims over images, glass) */
+	--shade-40: color-mix(in oklch, var(--color-bg) 40%, transparent);
+	--shade-60: color-mix(in oklch, var(--color-bg) 60%, transparent);
+	--shade-80: color-mix(in oklch, var(--color-bg) 80%, transparent);
 
 	/* Background */
-	--color-bg:           light-dark(var(--color-light), var(--color-black));
-	--color-bg-secondary: light-dark(oklch(var(--oklch-dark) / 0.06), oklch(var(--oklch-light) / 0.06)); /* input, placeholder */
-	--color-bg-invert:    light-dark(var(--color-black), var(--color-light));
+	--color-bg-subtle:   var(--tint-4);                     /* section band, input   */
+	--color-bg-muted:    var(--tint-8);                     /* hover, placeholder    */
+	--color-bg-invert:   var(--color-fg);
+	--color-bg-overlay:  color-mix(in oklch, var(--color-black) 55%, transparent); /* modal scrim, any surface */
+	--color-bg-glass:    var(--shade-60);                   /* with --blur-* */
 
-	/* Foreground                                                                      vs bg: light · dark */
-	--color-fg-primary:   light-dark(var(--color-dark), var(--color-light));                                     /* 12.2 · 16.1 */
-	--color-fg-secondary: light-dark(oklch(var(--oklch-dark) / 0.5), oklch(var(--oklch-light) / 0.5));         /*  2.9 ·  4.6 */
-	--color-fg-tertiary:  light-dark(oklch(var(--oklch-dark) / 0.3), oklch(var(--oklch-light) / 0.3));         /*  1.8 ·  2.4  inactive */
-	--color-fg-invert:    light-dark(var(--color-light), var(--color-dark));
+	/* Foreground — contrast vs --color-bg (measured): light · dark surface */
+	--color-fg-primary:   var(--color-fg);                  /* 17.0 · 16.5 */
+	/* Solid mixes of fg into bg (not alpha): crisp on any backdrop. */
+	--color-fg-secondary: color-mix(in oklch, var(--color-fg) 78%, var(--color-bg)); /*  9.6 ·  9.4 body copy, gray paragraphs */
+	--color-fg-tertiary:  color-mix(in oklch, var(--color-fg) 62%, var(--color-bg)); /*  5.6 ·  5.9 meta, captions (AA) */
+	--color-fg-disabled:  color-mix(in oklch, var(--color-fg) 38%, var(--color-bg)); /*  2.7 ·  2.7 inactive */
+	--color-fg-invert:    var(--color-bg);
+	--color-fg-accent:    var(--color-accent-text);         /*  7.0 · 17.8 links, highlights */
+
+	/* Accent fills */
+	--color-accent:        var(--accent);
+	--color-accent-hover:  var(--accent-hover);
+	--color-accent-subtle: color-mix(in oklch, var(--accent) 16%, transparent);
+	--color-on-accent:     var(--color-ink);                /* text on accent fill */
 
 	/* Border */
-	--color-border:        var(--color-fg-primary);
-	--color-border-subtle: light-dark(oklch(var(--oklch-dark) / 0.2), oklch(var(--oklch-light) / 0.2));        /*  1.5 ·  1.7  inactive input */
+	--color-border:        var(--tint-12);                  /*  1.3 ·  1.3 decorative hairline */
+	--color-border-subtle: var(--tint-8);
+	--color-border-strong: var(--color-fg);
 
-	/* Code Highlighter */
-	--color-ch-background: var(--color-bg-secondary);
-	--color-ch-identifier:  light-dark(oklch(27.8% 0.030 256.8), oklch(92.8% 0.006 264.5));
-	--color-ch-keyword:     light-dark(oklch(45.5% 0.171 13.7),  oklch(72.5% 0.175 349.8));
-	--color-ch-class:       light-dark(oklch(48.8% 0.217 264.4), oklch(80.9% 0.096 251.8));
-	--color-ch-function:    light-dark(oklch(50.0% 0.119 242.7), oklch(82.8% 0.101 230.3));
-	--color-ch-property:    light-dark(oklch(43.2% 0.086 166.9), oklch(87.1% 0.136 154.4));
-	--color-ch-string:      light-dark(oklch(43.2% 0.086 166.9), oklch(87.1% 0.136 154.4));
-	--color-ch-number:      light-dark(oklch(42.4% 0.181 265.6), oklch(71.4% 0.143 254.6));
-	--color-ch-entity:      light-dark(oklch(47.3% 0.125 46.2),  oklch(92.4% 0.115 95.7));
-	--color-ch-jsxliterals: light-dark(oklch(49.1% 0.241 292.6), oklch(81.1% 0.101 293.6));
-	--color-ch-comment:     light-dark(oklch(55.1% 0.023 264.4), oklch(71.4% 0.019 261.3));
-	--color-ch-sign:        light-dark(oklch(50.5% 0.190 27.5),  oklch(80.8% 0.103 19.6));
+	/* Interaction */
+	--color-focus-ring:    var(--color-fg-accent);
+	--color-selection-bg:  var(--color-accent);
+	--color-selection-fg:  var(--color-on-accent);
+
+	/* Code Highlighter (values per surface above) */
+	--color-ch-background:  var(--color-bg-subtle);
 	--color-ch-break: transparent;
 	--color-ch-space: transparent;
 }
-
-/* Theme override (set by the toggle) ------------------------------------- */
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"]  { color-scheme: dark; }
-
-/* Fallback: no light-dark() (Safari < 17.5, Chrome < 123, Firefox < 120) --
-   Light theme only, so the page stays readable instead of losing its colors. */
-@supports not (color: light-dark(#000, #fff)) {
-	:root,
-	:root[data-theme] {
-		color-scheme: light;
-
-		--color-bg:            var(--color-light);
-		--color-bg-secondary:  oklch(var(--oklch-dark) / 0.06);
-		--color-bg-invert:     var(--color-black);
-		--color-fg-primary:    var(--color-dark);
-		--color-fg-secondary:  oklch(var(--oklch-dark) / 0.5);
-		--color-fg-tertiary:   oklch(var(--oklch-dark) / 0.3);
-		--color-fg-invert:     var(--color-light);
-		--color-border-subtle: oklch(var(--oklch-dark) / 0.2);
-
-		--color-ch-identifier:  oklch(27.8% 0.030 256.8);
-		--color-ch-keyword:     oklch(45.5% 0.171 13.7);
-		--color-ch-class:       oklch(48.8% 0.217 264.4);
-		--color-ch-function:    oklch(50.0% 0.119 242.7);
-		--color-ch-property:    oklch(43.2% 0.086 166.9);
-		--color-ch-string:      oklch(43.2% 0.086 166.9);
-		--color-ch-number:      oklch(42.4% 0.181 265.6);
-		--color-ch-entity:      oklch(47.3% 0.125 46.2);
-		--color-ch-jsxliterals: oklch(49.1% 0.241 292.6);
-		--color-ch-comment:     oklch(55.1% 0.023 264.4);
-		--color-ch-sign:        oklch(50.5% 0.190 27.5);
-	}
-}
-
-/* Theme Transition */
-/* @media (prefers-reduced-motion: no-preference) {
-	html[data-theme] * {
-		transition:
-			background-color 0.4s ease,
-			color 0.4s ease,
-			border-color 0.4s ease;
-	}
-} */

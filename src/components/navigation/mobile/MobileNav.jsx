@@ -293,7 +293,6 @@ const MobileNav = ({ className }) => {
                     <Link
                         link={{ linkType: "internal", href: "/" }}
                         className="MobileNav_title"
-                        data-themed="color"
                     >
                         {navigationData?.title}
                     </Link>
@@ -387,7 +386,6 @@ const MobileNav = ({ className }) => {
                         >
                             <span
                                 className="MobileNav_informationButton__label"
-                                data-themed="color"
                             >
                                 Information
                             </span>
@@ -402,7 +400,6 @@ const MobileNav = ({ className }) => {
                         >
                             <span
                                 className="MobileNav_informationButton__number"
-                                data-themed="color"
                             >
                                 0{navigationData?.mainLinks?.length + 1}
                             </span>

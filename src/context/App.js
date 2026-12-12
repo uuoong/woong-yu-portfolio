@@ -1,36 +1,8 @@
 import React, { useEffect, useState } from "react"
 
-let _themeCache = null
-
-function _getPersistedTheme() {
-    if (_themeCache) return _themeCache
-    try {
-        return localStorage.getItem("app-theme") || null
-    } catch {
-        return null
-    }
-}
-
-function _persistTheme(theme) {
-    _themeCache = theme
-    try {
-        localStorage.setItem("app-theme", theme)
-    } catch {}
-}
-
 const AppContext = React.createContext(null)
 
 export function AppProvider({ children }) {
-    const [theme, _setTheme] = useState(() => {
-        if (typeof window === "undefined") return "dark"
-        return _getPersistedTheme() || "dark"
-    })
-
-    const setTheme = (t) => {
-        _persistTheme(t)
-        _setTheme(t)
-    }
-
     const [currentPath, setCurrentPath] = useState(
         typeof window !== "undefined" ? window.location.pathname : "/"
     )
@@ -80,8 +52,6 @@ export function AppProvider({ children }) {
     const [enableInteraction, setEnableInteraction] = useState(true)
 
     const value = {
-        theme,
-        setTheme,
         currentPath,
         setCurrentPath,
         navigationData,
@@ -115,8 +85,6 @@ export function useAppContext() {
     const ctx = React.useContext(AppContext)
     if (!ctx) {
         return {
-            theme: _getPersistedTheme() || "dark",
-            setTheme: () => {},
             currentPath: "/",
             setCurrentPath: () => {},
             navigationData: null,

@@ -46,7 +46,6 @@ export { default as WorksGL } from "../sections/GL/Worksgl.jsx"
 // ── UI 컴포넌트 ───────────────────────────────────────────────────────────
 export { default as ContentMask } from "../components/content_mask/ContentMask.jsx"
 export { default as Clock } from "../components/clock/Clock.jsx"
-export { default as ThemeToggle } from "../components/theme_toggle/ThemeToggle.jsx"
 export { default as Links } from "../components/link/Link.jsx"
 export { default as Image } from "../components/image/Image.jsx"
 export { default as ImageReveal } from "../components/image_reveal/ImageReveal.jsx"

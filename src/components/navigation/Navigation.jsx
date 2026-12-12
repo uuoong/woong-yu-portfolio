@@ -5,7 +5,6 @@ import { useAppContext } from "../../context/App.js"
 import useBreakpoint from "../../hooks/use_breakpoint.js"
 import Clock from "../clock/Clock.jsx"
 import Link from "../link/Link.jsx"
-import ThemeToggle from "../theme_toggle/ThemeToggle.jsx"
 import Drawer, { DRAWER_ANIMATION_CONFIG } from "./drawer/Drawer.jsx"
 import MobileNav from "./mobile/MobileNav.jsx"
 
@@ -102,7 +101,6 @@ const Navigation = () => {
                                 href: "/",
                             }}
                             className="Navigation_title"
-                            data-themed="color"
                         >
                             {navigationData?.title}
                         </Link>
@@ -114,7 +112,6 @@ const Navigation = () => {
                         <p
                             className="Navigation_percentScrolled"
                             ref={percentScrolledRef}
-                            data-themed="color"
                         >
                             00%
                         </p>
@@ -152,19 +149,16 @@ const Navigation = () => {
                         >
                             <span
                                 className="Navigation_link__number"
-                                data-themed="color"
                             >
                                 {navigationData?.mainLinks?.length + 1}.
                             </span>
                             <span
                                 className="Navigation_link__label"
-                                data-themed="color"
                             >
                                 {isMobile ? "Menu" : "Information"}
                             </span>
                         </button>
 
-                        <ThemeToggle />
                     </div>
                 </nav>
             </header>

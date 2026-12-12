@@ -66,7 +66,6 @@ const Layout = ({ children }) => {
                 className={[SCROLL_CONTAINER_CLASS, "disableScroll"]
                     .filter(Boolean)
                     .join(" ")}
-                data-themed="background-color"
             >
                 <div
                     ref={scrollContentRef}
