@@ -1,0 +1,183 @@
+/* ==========================================================================
+   Controls — base classes for buttons, chips, fields and glass panels
+   --------------------------------------------------------------------------
+   Classes only read tokens (controls.css, colors.css). Size and variant
+   modifiers just swap private --_* properties.
+
+   <button class="btn">Back</button>                      glass, sm
+   <button class="btn btn--solid btn--lg">Contact</button> accent fill
+   <button class="btn btn--media">Play</button>            over photos/video
+   <button class="btn btn--icon" aria-label="Close">…</button>
+   <button class="chip" aria-pressed="true">Branding</button>
+   <label class="field"><input placeholder="Email"></label>
+   <div class="glass">…</div>                              menu, search bar
+   ========================================================================== */
+
+/* Button ------------------------------------------------------------------ */
+.btn {
+	--_h:      var(--control-height-sm);
+	--_px:     var(--control-padding-sm);
+	--_gap:    var(--control-gap-sm);
+	--_fs:     var(--control-font-size-sm);
+	--_bg:       var(--color-glass);
+	--_bg-hover: var(--color-glass-hover);
+	--_fg:       var(--color-fg);
+	--_shadow:   var(--glass-shadow);
+	--_filter:   var(--glass-filter);
+
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--_gap);
+	height: var(--_h);
+	padding: 0 var(--_px);
+	border: 0;
+	border-radius: calc(var(--_h) * var(--control-radius-ratio));
+
+	background-color: var(--_bg);
+	color: var(--_fg);
+	box-shadow: var(--_shadow);
+	-webkit-backdrop-filter: var(--_filter);
+	backdrop-filter: var(--_filter);
+
+	font-family: var(--font-sans);
+	font-size: var(--_fs);
+	font-weight: var(--control-font-weight);
+	line-height: 1;
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+	user-select: none;
+
+	transition:
+		background-color var(--motion-hover),
+		color var(--motion-hover),
+		transform var(--motion-press);
+}
+
+@media (hover: hover) {
+	.btn:hover { background-color: var(--_bg-hover); }
+}
+
+.btn:active { transform: scale(var(--control-press-scale)); }
+
+.btn :where(svg, img) {
+	flex: none;
+	width: var(--control-icon-size);
+	height: var(--control-icon-size);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+	opacity: var(--opacity-disabled);
+	pointer-events: none;
+}
+
+/* Sizes */
+.btn--md { --_h: var(--control-height-md); --_px: var(--control-padding-md); --_gap: var(--control-gap-md); --_fs: var(--control-font-size-md); }
+.btn--lg { --_h: var(--control-height-lg); --_px: var(--control-padding-lg); --_gap: var(--control-gap-lg); --_fs: var(--control-font-size-lg); }
+.btn--xl { --_h: var(--control-height-xl); --_px: var(--control-padding-xl); --_gap: var(--control-gap-xl); --_fs: var(--control-font-size-xl); }
+
+/* Variants */
+.btn--solid {
+	--_bg:       var(--color-btn-bg);
+	--_bg-hover: var(--color-btn-bg-hover);
+	--_fg:       var(--color-btn-fg);
+	--_shadow:   none;
+	--_filter:   none;
+}
+
+.btn--media {
+	--_bg:       var(--color-glass-media);
+	--_bg-hover: var(--color-glass-media-hover);
+	--_fg:       var(--white-plum);
+	--_shadow:   var(--glass-shadow-media);
+}
+
+/* Square, icon only — needs aria-label */
+.btn--icon {
+	width: var(--_h);
+	padding: 0;
+}
+
+
+/* Chip -------------------------------------------------------------------- */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	padding: var(--chip-padding-y) var(--chip-padding-x);
+	border: 0;
+	border-radius: var(--chip-radius);
+	background-color: var(--color-bg-secondary);
+	color: var(--color-fg-secondary);
+	font-family: var(--font-sans);
+	font-size: var(--chip-font-size);
+	font-weight: var(--control-font-weight);
+	line-height: var(--line-height-snug);
+	cursor: pointer;
+	transition: background-color var(--motion-hover), color var(--motion-hover);
+}
+
+.chip[aria-pressed='true'] {
+	background-color: var(--color-accent);
+	color: var(--deep-purple);
+}
+
+@media (hover: hover) {
+	.chip:hover {
+		background-color: var(--color-accent);
+		color: var(--deep-purple);
+	}
+}
+
+
+/* Field ------------------------------------------------------------------- */
+.field {
+	display: flex;
+	align-items: center;
+	gap: var(--control-gap-lg);
+	min-height: var(--field-height);
+	padding: 0 var(--field-padding-x);
+	border-radius: var(--field-radius);
+	background-color: var(--color-field);
+	box-shadow: inset 0 0 0 var(--border-hairline) var(--color-glass-ring);
+	-webkit-backdrop-filter: var(--glass-filter);
+	backdrop-filter: var(--glass-filter);
+	transition: background-color var(--motion-hover);
+}
+
+.field:focus-within {
+	background-color: var(--color-field-focus);
+}
+
+.field :where(input, textarea, select) {
+	flex: 1;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	outline: none;
+	background: none;
+	color: var(--color-fg);
+	font-size: var(--field-font-size);
+	font-weight: var(--text-body-weight);
+}
+
+.field:has(textarea) {
+	align-items: stretch;
+	padding-block: var(--space-5);
+}
+
+.field textarea {
+	min-height: 5.5rem;
+	resize: vertical;
+}
+
+
+/* Glass panel ------------------------------------------------------------- */
+.glass {
+	border-radius: var(--radius-lg);
+	background-color: var(--color-glass);
+	box-shadow: var(--glass-shadow);
+	-webkit-backdrop-filter: var(--glass-filter);
+	backdrop-filter: var(--glass-filter);
+}

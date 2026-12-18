@@ -1,100 +1,62 @@
-/*! modern-normalize v3.0.1 | MIT License | https://github.com/sindresorhus/modern-normalize */
+/* ==========================================================================
+   Reset
+   --------------------------------------------------------------------------
+   Based on modern-normalize v3.0.1 (MIT, sindresorhus/modern-normalize)
+   plus a few opinionated resets.
 
-/*
-Document
-========
-*/
+   No typography values live here: font family, size and leading come from
+   tokens/typography.css and are applied in base/base.css. Elements only
+   inherit, so this file never needs to change when the type system does.
+   ========================================================================== */
 
-/**
-Use a better box model (opinionated).
-*/
-
+/* Box model */
 *,
 ::before,
 ::after {
 	box-sizing: border-box;
 }
 
-/**
-1. Improve consistency of default fonts in all browsers. (https://github.com/sindresorhus/modern-normalize/issues/3)
-2. Correct the line height in all browsers.
-3. Prevent adjustments of font size after orientation changes in iOS.
-4. Use a more readable tab size (opinionated).
-*/
-
+/* Document
+   1. Stop iOS from resizing text after orientation changes.
+   2. Readable tab size. */
 html {
-	font-family:
-		system-ui,
-		'Segoe UI',
-		Roboto,
-		Helvetica,
-		Arial,
-		sans-serif,
-		'Apple Color Emoji',
-		'Segoe UI Emoji'; /* 1 */
-	line-height: 1.15; /* 2 */
-	-webkit-text-size-adjust: 100%; /* 3 */
-	tab-size: 4; /* 4 */
+	-webkit-text-size-adjust: 100%; /* 1 */
+	text-size-adjust: 100%;         /* 1 */
+	tab-size: 4;                    /* 2 */
 }
-
-/*
-Sections
-========
-*/
-
-/**
-Remove the margin in all browsers.
-*/
 
 body {
 	margin: 0;
 }
 
-/*
-Text-level semantics
-====================
-*/
-
-/**
-Add the correct font weight in Chrome and Safari.
-*/
-
-b,
-strong {
-	font-weight: bolder;
+/* Remove default spacing; spacing is set by layout, not by the tag. */
+h1, h2, h3, h4, h5, h6,
+p, blockquote, figure, figcaption,
+dl, dd, dt, ol, ul, li,
+pre {
+	margin: 0;
+	padding: 0;
 }
 
-/**
-1. Improve consistency of default fonts in all browsers. (https://github.com/sindresorhus/modern-normalize/issues/3)
-2. Correct the odd 'em' font sizing in all browsers.
-*/
+ol, ul, dl {
+	list-style: none;
+}
 
+/* Text-level semantics */
+a {
+	color: inherit;
+	text-decoration: inherit;
+}
+
+/* Correct the odd 'em' font sizing in all browsers (family comes from base.css). */
 code,
 kbd,
 samp,
 pre {
-	font-family:
-		ui-monospace,
-		SFMono-Regular,
-		Consolas,
-		'Liberation Mono',
-		Menlo,
-		monospace; /* 1 */
-	font-size: 1em; /* 2 */
+	font-size: 1em;
 }
 
-/**
-Add the correct font size in all browsers.
-*/
-
-small {
-	font-size: 80%;
-}
-
-/**
-Prevent 'sub' and 'sup' elements from affecting the line height in all browsers.
-*/
-
+/* Keep sub/sup from changing the line height. */
 sub,
 sup {
 	font-size: 75%;
@@ -103,51 +65,25 @@ sup {
 	vertical-align: baseline;
 }
 
-sub {
-	bottom: -0.25em;
-}
+sub { bottom: -0.25em; }
+sup { top: -0.5em; }
 
-sup {
-	top: -0.5em;
-}
-
-/*
-Tabular data
-============
-*/
-
-/**
-Correct table border color inheritance in Chrome and Safari. (https://issues.chromium.org/issues/40615503, https://bugs.webkit.org/show_bug.cgi?id=195016)
-*/
-
+/* Tabular data — fix border color inheritance in Chrome and Safari. */
 table {
 	border-color: currentcolor;
 }
 
-/*
-Forms
-=====
-*/
-
-/**
-1. Change the font styles in all browsers.
-2. Remove the margin in Firefox and Safari.
-*/
-
+/* Forms — controls take the surrounding type instead of UA defaults. */
 button,
 input,
 optgroup,
 select,
 textarea {
-	font-family: inherit; /* 1 */
-	font-size: 100%; /* 1 */
-	line-height: 1.15; /* 1 */
-	margin: 0; /* 2 */
+	font: inherit;
+	letter-spacing: inherit;
+	color: inherit;
+	margin: 0;
 }
-
-/**
-Correct the inability to style clickable types in iOS and Safari.
-*/
 
 button,
 [type='button'],
@@ -156,68 +92,34 @@ button,
 	-webkit-appearance: button;
 }
 
-/**
-Remove the padding so developers are not caught out when they zero out 'fieldset' elements in all browsers.
-*/
-
 legend {
 	padding: 0;
 }
 
-/**
-Add the correct vertical alignment in Chrome and Firefox.
-*/
-
 progress {
 	vertical-align: baseline;
 }
-
-/**
-Correct the cursor style of increment and decrement buttons in Safari.
-*/
 
 ::-webkit-inner-spin-button,
 ::-webkit-outer-spin-button {
 	height: auto;
 }
 
-/**
-1. Correct the odd appearance in Chrome and Safari.
-2. Correct the outline style in Safari.
-*/
-
 [type='search'] {
-	-webkit-appearance: textfield; /* 1 */
-	outline-offset: -2px; /* 2 */
+	-webkit-appearance: textfield;
+	outline-offset: -2px;
 }
-
-/**
-Remove the inner padding in Chrome and Safari on macOS.
-*/
 
 ::-webkit-search-decoration {
 	-webkit-appearance: none;
 }
 
-/**
-1. Correct the inability to style clickable types in iOS and Safari.
-2. Change font properties to 'inherit' in Safari.
-*/
-
 ::-webkit-file-upload-button {
-	-webkit-appearance: button; /* 1 */
-	font: inherit; /* 2 */
+	-webkit-appearance: button;
+	font: inherit;
 }
 
-/*
-Interactive
-===========
-*/
-
-/*
-Add the correct display in Chrome and Safari.
-*/
-
+/* Interactive */
 summary {
 	display: list-item;
 }
