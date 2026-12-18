@@ -5,9 +5,8 @@
 
    Family          File                         Axis / weight   Role
    --------------  ---------------------------  --------------  -----------------------
-   Distro          Distro-Bold.woff2            700 (static)    Display, Heading 1
-   Uncut Sans      UncutSans-Variable.woff2     wght 300–700    Default, body, UI
-                                                ital 0–11
+   Uncut Sans      UncutSans-Variable.woff2     wght 300–700    Display, headings,
+                                                ital 0–11       body, UI (default)
    Paper Mono      PaperMono-Variable.woff2     wght 100–800    Caption, smallest text
    Pretendard      Pretendard-Variable.woff2    wght 45–930     Body text when
                                                                 lang="ko" only
@@ -15,15 +14,6 @@
    Family names here are the single source of truth: tokens/typography.css
    builds every font stack from them.
    ========================================================================== */
-
-/* Distro — display face, one static weight */
-@font-face {
-	font-family: 'Distro';
-	src: url('https://woong-yu-portfolio.vercel.app/assets/fonts/Distro-Bold.woff2') format('woff2');
-	font-weight: 700;
-	font-style: normal;
-	font-display: swap;
-}
 
 /* Uncut Sans — base / body face.
    Italic comes from the 'ital' axis (0–11); see `em, i` in base.css. */

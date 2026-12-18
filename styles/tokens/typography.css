@@ -15,8 +15,8 @@
 
    Role       Family      Size  Used for                      Element default
    ---------  ----------  ----  ----------------------------  ---------------
-   display    Distro      5xl   hero / statement titles       —
-   h1         Distro      4xl   page title                    h1
+   display    Uncut Sans  5xl   hero / statement titles       —
+   h1         Uncut Sans  4xl   page title                    h1
    h2         Uncut Sans  3xl   section title, large para     h2
    h3         Uncut Sans  2xl   sub-section title             h3
    h4         Uncut Sans  xl    card / panel title            h4, h5, h6
@@ -45,9 +45,9 @@
 /* 1. Primitive ------------------------------------------------------------ */
 :root {
 	/* Family stacks */
-	--font-display:
-		'Distro',
-		'Uncut Sans', system-ui, sans-serif;
+	/* Display roles share the sans face; kept as its own token so the
+	   display face can change later in one line. */
+	--font-display: var(--font-sans);
 
 	--font-sans:
 		'Uncut Sans',
@@ -63,7 +63,7 @@
 		'Paper Mono',
 		ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-	/* Weights — Uncut Sans 300–700 · Paper Mono 100–800 · Distro 700 only */
+	/* Weights — Uncut Sans 300–700 · Paper Mono 100–800 */
 	--font-weight-light:    300;
 	--font-weight-regular:  400;
 	--font-weight-medium:   500;
@@ -105,20 +105,20 @@
 
 /* 2. Semantic (roles) ----------------------------------------------------- */
 :root {
-	/* Display — Distro */
+	/* Display — Uncut Sans, large and tight (reference titles: 500–600, -0.04em) */
 	--text-display-font:     var(--font-display);
 	--text-display-size:     var(--font-size-5xl);
-	--text-display-weight:   var(--font-weight-bold);
+	--text-display-weight:   var(--font-weight-semibold);
 	--text-display-leading:  var(--line-height-flat);
-	--text-display-tracking: var(--letter-spacing-tighter);
+	--text-display-tracking: -0.04em;
 	--text-display-case:     none;
 
-	/* Heading 1 — Distro */
+	/* Heading 1 — Uncut Sans */
 	--text-h1-font:     var(--font-display);
 	--text-h1-size:     var(--font-size-4xl);
-	--text-h1-weight:   var(--font-weight-bold);
+	--text-h1-weight:   var(--font-weight-medium);
 	--text-h1-leading:  var(--line-height-flat);
-	--text-h1-tracking: var(--letter-spacing-tight);
+	--text-h1-tracking: var(--letter-spacing-tighter);
 	--text-h1-case:     none;
 
 	/* Heading 2–4 — Uncut Sans */

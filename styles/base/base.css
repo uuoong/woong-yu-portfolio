@@ -63,7 +63,7 @@ body {
 	line-height:    var(--text-body-leading);
 	letter-spacing: var(--text-body-tracking);
 
-	font-synthesis: none;            /* never fake bold/italic (Distro is 700 only) */
+	font-synthesis: none;            /* never fake bold/italic */
 	font-optical-sizing: auto;
 	font-kerning: normal;
 	text-rendering: optimizeLegibility;
