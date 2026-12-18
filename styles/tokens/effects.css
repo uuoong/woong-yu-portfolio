@@ -1,14 +1,8 @@
 /* ==========================================================================
    Effect Tokens — radius · border · blur · shadow · layer
    --------------------------------------------------------------------------
-   Values follow the reference site's surfaces: rounded stage, 12px cards,
-   pill buttons, frosted-glass panels with a 1px inner highlight.
-
-   Glass recipe
-     background: color-mix(in srgb, var(--color-bg-secondary) 60%, transparent);
-     backdrop-filter: var(--glass-filter);
-     box-shadow: var(--shadow-glass);
-     border-radius: var(--radius-lg);
+   Values follow the reference site: rounded stage, 12px cards and fields,
+   frosted-glass controls. Glass and control tokens: tokens/controls.css.
    ========================================================================== */
 
 :root {
@@ -19,7 +13,7 @@
 	--radius-md:   0.5rem;    /*  8 — inputs, small cards  */
 	--radius-lg:   0.75rem;   /* 12 — cards, panels        */
 	--radius-xl:   1.25rem;   /* 20 — stage, modal, menu   */
-	--radius-pill: 999px;     /* buttons, toggles          */
+	--radius-pill: 999px;     /* toggles, dots             */
 	--radius-full: 50%;       /* dots, avatars             */
 
 	/* Border width */
@@ -33,21 +27,14 @@
 	--blur-lg: 30px;
 	--blur-xl: 64px;
 
-	--glass-filter: blur(var(--blur-lg)) saturate(130%);
 
-	/* Shadow — colors come from colors.css (fixed on every surface) */
-	--shadow-color:     var(--color-shadow);
-	--shadow-highlight: var(--color-highlight);
+	/* Shadow */
+	--shadow-sm: 0 2px 8px var(--color-shadow);
+	--shadow-md: 0 6px 20px var(--color-shadow);
+	--shadow-lg: 0 12px 30px var(--color-shadow);
 
-	--shadow-sm: 0 2px 8px var(--shadow-color);
-	--shadow-md: 0 6px 20px var(--shadow-color);
-	--shadow-lg: 0 12px 30px var(--shadow-color);
-
-	/* Inner edge of glass surfaces: top light + hairline ring */
-	--shadow-glass:
-		inset 0 1px 0 var(--shadow-highlight),
-		inset 0 0 0 var(--border-hairline) var(--shadow-highlight);
-	--shadow-glass-raised: var(--shadow-glass), var(--shadow-lg);
+	/* Opacity */
+	--opacity-disabled: 0.35;
 
 	/* Focus ring (used by base.css :focus-visible) */
 	--focus-ring-width:  var(--border-thick);

@@ -149,13 +149,13 @@
 
 	--text-body-font:     var(--font-sans);
 	--text-body-size:     var(--font-size-md);
-	--text-body-weight:   var(--font-weight-regular);
+	--text-body-weight:   var(--font-weight-medium);
 	--text-body-leading:  var(--line-height-relaxed);
 	--text-body-tracking: var(--letter-spacing-normal);
 
 	--text-body-sm-font:     var(--font-sans);
 	--text-body-sm-size:     var(--font-size-sm);
-	--text-body-sm-weight:   var(--font-weight-regular);
+	--text-body-sm-weight:   var(--font-weight-medium);
 	--text-body-sm-leading:  var(--line-height-normal);
 	--text-body-sm-tracking: var(--letter-spacing-normal);
 
@@ -170,14 +170,14 @@
 	/* Caption / Micro — Paper Mono */
 	--text-caption-font:     var(--font-mono);
 	--text-caption-size:     var(--font-size-2xs);
-	--text-caption-weight:   var(--font-weight-regular);
+	--text-caption-weight:   var(--font-weight-medium);
 	--text-caption-leading:  var(--line-height-snug);
 	--text-caption-tracking: var(--letter-spacing-wide);
 	--text-caption-case:     uppercase;
 
 	--text-micro-font:     var(--font-mono);
 	--text-micro-size:     var(--font-size-3xs);
-	--text-micro-weight:   var(--font-weight-regular);
+	--text-micro-weight:   var(--font-weight-medium);
 	--text-micro-leading:  var(--line-height-snug);
 	--text-micro-tracking: var(--letter-spacing-wider);
 	--text-micro-case:     uppercase;
@@ -209,6 +209,7 @@
 	text-wrap: pretty;
 }
 .text-caption, .text-micro, :where(figcaption) {
+	color: var(--color-fg-secondary);  /* captions are secondary on every surface */
 	font-feature-settings: 'case' 1; /* uppercase roles: punctuation aligned to caps */
 }
 

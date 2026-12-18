@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Control Tokens — button · icon button · chip · field · glass
+   --------------------------------------------------------------------------
+   Sizes and glass recipe from the reference site. Colors come from the
+   surface roles in colors.css; the classes live in base/controls.css.
+
+   Reference sizes (px)        height  pad-x  gap  radius  font
+     sm  enter / contact          41     16   10    17.2   11
+     md  case back                46     18   12    19.3   13
+     lg  case return              60     24   15    25.2   17
+     xl  entry "enter"            74     28   18    31.1   20
+
+   Radius is a ratio of the height (≈ 0.42), so every size keeps the same
+   soft-square shape and a new size only needs a height.
+   ========================================================================== */
+
+:root {
+	/* Shape */
+	--control-radius-ratio: 0.42;
+
+	/* Height */
+	--control-height-sm: 2.5625rem;  /* 41 */
+	--control-height-md: 2.875rem;   /* 46 */
+	--control-height-lg: 3.75rem;    /* 60 */
+	--control-height-xl: 4.625rem;   /* 74 */
+
+	/* Horizontal padding */
+	--control-padding-sm: 1rem;
+	--control-padding-md: 1.125rem;
+	--control-padding-lg: 1.5rem;
+	--control-padding-xl: 1.75rem;
+
+	/* Gap between label and icon */
+	--control-gap-sm: 0.625rem;
+	--control-gap-md: 0.75rem;
+	--control-gap-lg: 0.9375rem;
+	--control-gap-xl: 1.125rem;
+
+	/* Label type */
+	--control-font-size-sm: var(--font-size-2xs);
+	--control-font-size-md: var(--font-size-xs);
+	--control-font-size-lg: var(--font-size-md);
+	--control-font-size-xl: var(--font-size-lg);
+	--control-font-weight:  var(--font-weight-medium);
+	--control-icon-size:    1em;
+
+	/* Press feedback */
+	--control-press-scale: 0.97;
+
+	/* Chip (filters, tags) */
+	--chip-padding-y:  0.25rem;
+	--chip-padding-x:  0.75rem;
+	--chip-radius:     var(--radius-sm);
+	--chip-font-size:  var(--font-size-3xs);
+
+	/* Field (input, textarea) */
+	--field-height:     3.625rem;     /* 58 */
+	--field-padding-x:  1rem;
+	--field-radius:     var(--radius-lg);
+	--field-font-size:  var(--font-size-md);
+
+	/* Glass layer */
+	--glass-filter: blur(var(--blur-lg)) saturate(130%);
+	--glass-shadow-media:
+		inset 0 0 0 var(--border-thin) var(--color-glass-media-ring),
+		0 4px 20px var(--color-shadow);
+}
+
+/* Built from surface colors, so it is declared on every surface to
+   re-resolve there (custom properties inherit computed values). */
+:root,
+[data-surface] {
+	--glass-shadow:
+		inset 0 1px 0 var(--color-glass-highlight),        /* lit top edge */
+		inset 0 0 0 var(--border-thin) var(--color-glass-ring), /* hairline   */
+		var(--shadow-md);                                   /* lift         */
+}
