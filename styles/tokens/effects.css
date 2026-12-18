@@ -5,7 +5,7 @@
    pill buttons, frosted-glass panels with a 1px inner highlight.
 
    Glass recipe
-     background: var(--color-bg-glass);
+     background: color-mix(in srgb, var(--color-bg-secondary) 60%, transparent);
      backdrop-filter: var(--glass-filter);
      box-shadow: var(--shadow-glass);
      border-radius: var(--radius-lg);
@@ -35,9 +35,9 @@
 
 	--glass-filter: blur(var(--blur-lg)) saturate(130%);
 
-	/* Shadow — fixed ink colors, read the same on light and dark surfaces */
-	--shadow-color: color-mix(in oklch, var(--color-black) 10%, transparent);
-	--shadow-highlight: color-mix(in oklch, var(--color-white) 15%, transparent);
+	/* Shadow — colors come from colors.css (fixed on every surface) */
+	--shadow-color:     var(--color-shadow);
+	--shadow-highlight: var(--color-highlight);
 
 	--shadow-sm: 0 2px 8px var(--shadow-color);
 	--shadow-md: 0 6px 20px var(--shadow-color);

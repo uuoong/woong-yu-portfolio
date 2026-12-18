@@ -12,13 +12,13 @@
 :root {
 	/* Color */
 	--bg:          var(--color-bg);
-	--bg-inverse:  var(--color-bg-invert);
-	--fg-primary:  var(--color-fg-primary);
-	--fg-inverse:  var(--color-fg-invert);
-	--white:       var(--color-white);
-	--black:       var(--color-black);
-	--overlay:     var(--color-bg-overlay);
-	--image-bg:    var(--color-bg-muted);
+	--bg-inverse:  var(--color-fg);
+	--fg-primary:  var(--color-fg);
+	--fg-inverse:  var(--color-bg);
+	--white:       var(--white-plum);
+	--black:       var(--black-plum);
+	--overlay:     var(--color-overlay);
+	--image-bg:    var(--color-bg-secondary);
 
 	/* Typography */
 	--font-primary:           var(--font-sans);
