@@ -1,0 +1,1395 @@
+/* ==========================================================================
+   global.css — the site-wide style layer (one file, hand-maintained)
+   --------------------------------------------------------------------------
+   Linked once in the Framer site head from the Vercel deployment:
+     <link rel="stylesheet" crossorigin
+           href="https://woong-yu-portfolio.vercel.app/styles/global.css?v=1">
+   Bump ?v= in the Framer head when this file changes and the cache headers
+   are immutable (after launch).
+
+   What belongs here: fonts, reset, tokens, base element styles and the
+   shared control classes (.btn, .chip, .field, .glass). Component styles do
+   NOT: each Framer code component ships its own style module
+   (Xxx_styles.js rendered as <style>) that reads these tokens only.
+
+   No @import: the browser gets everything in one request.
+
+   Sections
+     1  Fonts                 6  Tokens · Effects
+     2  Reset                 7  Tokens · Controls
+     3  Tokens · Color        8  Tokens · Layout
+     4  Tokens · Typography   9  Base
+     5  Tokens · Motion      10  Controls (classes)
+   ========================================================================== */
+
+
+/* ##########################################################################
+   1. Fonts
+   ########################################################################## */
+
+/* ==========================================================================
+   Font Faces
+   --------------------------------------------------------------------------
+   Files: /assets/fonts  (served from the Vercel deployment, CORS enabled)
+
+   Family          File                         Axis / weight   Role
+   --------------  ---------------------------  --------------  -----------------------
+   Uncut Sans      UncutSans-Variable.woff2     wght 300–700    Display, headings,
+                                                ital 0–11       body, UI (default)
+   Paper Mono      PaperMono-Variable.woff2     wght 100–800    Caption, smallest text
+   Pretendard      jsDelivr dynamic subset      wght 45–920     Body text when
+                   (linked in the Framer head)                  lang="ko" only
+
+   Family names here are the single source of truth: the Typography tokens
+   build every font stack from them. Pretendard has no @font-face here: the
+   head links Pretendard's official dynamic-subset CSS from jsDelivr, which
+   declares 'Pretendard Variable' in ~90 unicode-range slices.
+   ========================================================================== */
+
+/* Uncut Sans — base / body face.
+   Italic comes from the 'ital' axis (0–11); see `em, i` in Base. */
+@font-face {
+	font-family: 'Uncut Sans';
+	src: url('https://woong-yu-portfolio.vercel.app/assets/fonts/UncutSans-Variable.woff2') format('woff2');
+	font-weight: 300 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Paper Mono — captions and the smallest sizes */
+@font-face {
+	font-family: 'Paper Mono';
+	src: url('https://woong-yu-portfolio.vercel.app/assets/fonts/PaperMono-Variable.woff2') format('woff2');
+	font-weight: 100 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+
+/* ##########################################################################
+   2. Reset
+   ########################################################################## */
+
+/* ==========================================================================
+   Reset
+   --------------------------------------------------------------------------
+   Based on modern-normalize v3.0.1 (MIT, sindresorhus/modern-normalize)
+   plus a few opinionated resets.
+
+   No typography values live here: font family, size and leading come from
+   the Typography tokens (§4) and are applied in Base (§9). Elements only
+   inherit, so this section never needs to change when the type system does.
+   ========================================================================== */
+
+/* Box model */
+*,
+::before,
+::after {
+	box-sizing: border-box;
+}
+
+/* Document
+   1. Stop iOS from resizing text after orientation changes.
+   2. Readable tab size. */
+html {
+	-webkit-text-size-adjust: 100%; /* 1 */
+	text-size-adjust: 100%;         /* 1 */
+	tab-size: 4;                    /* 2 */
+}
+
+body {
+	margin: 0;
+}
+
+/* Remove default spacing; spacing is set by layout, not by the tag. */
+h1, h2, h3, h4, h5, h6,
+p, blockquote, figure, figcaption,
+dl, dd, dt, ol, ul, li,
+pre {
+	margin: 0;
+	padding: 0;
+}
+
+ol, ul, dl {
+	list-style: none;
+}
+
+/* Text-level semantics */
+a {
+	color: inherit;
+	text-decoration: inherit;
+}
+
+/* Correct the odd 'em' font sizing in all browsers (family comes from Base). */
+code,
+kbd,
+samp,
+pre {
+	font-size: 1em;
+}
+
+/* Keep sub/sup from changing the line height. */
+sub,
+sup {
+	font-size: 75%;
+	line-height: 0;
+	position: relative;
+	vertical-align: baseline;
+}
+
+sub { bottom: -0.25em; }
+sup { top: -0.5em; }
+
+/* Tabular data — fix border color inheritance in Chrome and Safari. */
+table {
+	border-color: currentcolor;
+}
+
+/* Forms — controls take the surrounding type instead of UA defaults. */
+button,
+input,
+optgroup,
+select,
+textarea {
+	font: inherit;
+	letter-spacing: inherit;
+	color: inherit;
+	margin: 0;
+}
+
+button,
+[type='button'],
+[type='reset'],
+[type='submit'] {
+	-webkit-appearance: button;
+}
+
+legend {
+	padding: 0;
+}
+
+progress {
+	vertical-align: baseline;
+}
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+	height: auto;
+}
+
+[type='search'] {
+	-webkit-appearance: textfield;
+	outline-offset: -2px;
+}
+
+::-webkit-search-decoration {
+	-webkit-appearance: none;
+}
+
+::-webkit-file-upload-button {
+	-webkit-appearance: button;
+	font: inherit;
+}
+
+/* Interactive */
+summary {
+	display: list-item;
+}
+
+
+/* ##########################################################################
+   3. Tokens · Color
+   ########################################################################## */
+
+/* ==========================================================================
+   Color Tokens
+   --------------------------------------------------------------------------
+   1. Palette — raw base colors, in oklch. Literal values live here and
+                nowhere else. No state variants (hover, focus…) here.
+   2. Roles   — what components use. Dark by default (the page);
+                [data-surface="light"] swaps the roles for a light panel,
+                [data-surface="dark"] swaps back inside a light panel.
+                State colors (hover, focus) are roles too: each is derived
+                from its base role with oklch relative color syntax, so a
+                state follows whatever color its role points at.
+
+   Usage
+     <section data-surface="light"> … </section>
+     .card   { background: var(--color-bg-secondary); color: var(--color-fg); }
+     .button { background: var(--color-btn-bg); color: var(--color-btn-fg); }
+
+   Rules
+   - Components read role tokens only (--color-*), never palette names, so
+     a panel looks right on either surface without extra CSS.
+   - Transparent variants are color-mix() of a role color, so they follow
+     the surface they sit on.
+   - oklch(L C H): L lightness 0–100%, C chroma, H hue angle. A hover is a
+     lightness step (dark fills lighten, light fills darken), e.g.
+       oklch(from var(--color-btn-bg) calc(l - 0.057) calc(c - 0.015) h)
+     Needs Chrome/Edge 122+, Safari 18+, Firefox 128+.
+   ========================================================================== */
+
+
+/* 1. Palette -------------------------------------------------------------- */
+:root {
+	--black-plum:   oklch(22.5% 0.017 326.1);   /* #201920 */
+	--deep-purple:  oklch(28.9% 0.014 316.4);   /* #2e2930 */
+	--purple-water: oklch(92.9% 0.005 286.3);   /* #e7e7eb */
+	--white-plum:   oklch(96.7% 0.004 314.8);   /* #f5f3f6 */
+	--lime-yellow:  oklch(93.6% 0.179 111.8);   /* #eef551 */
+}
+
+
+/* 2. Roles ---------------------------------------------------------------- */
+
+/* Dark — default */
+:root,
+[data-surface="dark"] {
+	color-scheme: dark;   /* native controls & scrollbars */
+
+	--color-bg:            var(--black-plum);
+	--color-bg-secondary:  var(--deep-purple);     /* cards, panels, inputs */
+	--color-fg:            var(--purple-water);
+	--color-fg-secondary:  color-mix(in oklch, var(--color-fg) 70%, transparent);
+
+	--color-border:        color-mix(in oklch, var(--color-fg) 42%, transparent);
+	--color-border-subtle: color-mix(in oklch, var(--color-fg) 12%, transparent);
+
+	--color-btn-bg:        var(--lime-yellow);
+	--color-btn-bg-hover:  oklch(from var(--color-btn-bg) calc(l - 0.057) calc(c - 0.015) h);   /* light fill → darker, ≈ #dbe150 */
+	--color-btn-fg:        var(--deep-purple);
+	--color-focus-ring:    var(--lime-yellow);
+
+	/* Glass layer — translucent fill behind buttons, menus, search
+	   (reference: rgba(243,243,243,.2) → .28 on hover, #ffffff30 top edge) */
+	--color-glass:           color-mix(in oklch, var(--purple-water) 16%, transparent);
+	--color-glass-hover:     color-mix(in oklch, var(--purple-water) 24%, transparent);
+	--color-glass-highlight: color-mix(in oklch, var(--purple-water) 19%, transparent);
+	--color-glass-ring:      color-mix(in oklch, var(--purple-water)  8%, transparent);
+
+	/* Form fields (reference: rgba(69,69,69,.6) → lighter on focus) */
+	--color-field:           color-mix(in oklch, var(--deep-purple) 60%, transparent);
+	--color-field-focus:     color-mix(in oklch, oklch(from var(--color-bg-secondary) calc(l + 0.089) calc(c + 0.004) h) 60%, transparent);
+}
+
+/* Light — panels on the dark page */
+[data-surface="light"] {
+	color-scheme: light;
+
+	--color-bg:            var(--white-plum);
+	--color-bg-secondary:  var(--purple-water);
+	--color-fg:            var(--deep-purple);
+	--color-fg-secondary:  color-mix(in oklch, var(--color-fg) 70%, transparent);
+
+	--color-border:        color-mix(in oklch, var(--color-fg) 55%, transparent);
+	--color-border-subtle: color-mix(in oklch, var(--color-fg) 12%, transparent);
+
+	--color-btn-bg:        var(--deep-purple);
+	--color-btn-bg-hover:  oklch(from var(--color-btn-bg) calc(l + 0.089) calc(c + 0.004) h);   /* dark fill → lighter, ≈ #463f48 */
+	--color-btn-fg:        var(--lime-yellow);
+	--color-focus-ring:    var(--deep-purple);
+
+	--color-glass:           color-mix(in oklch, var(--deep-purple)  6%, transparent);
+	--color-glass-hover:     color-mix(in oklch, var(--deep-purple) 11%, transparent);
+	--color-glass-highlight: color-mix(in oklch, var(--white-plum)  80%, transparent);
+	--color-glass-ring:      color-mix(in oklch, var(--deep-purple)  8%, transparent);
+
+	--color-field:           color-mix(in oklch, var(--purple-water) 60%, transparent);
+	--color-field-focus:     var(--purple-water);
+}
+
+/* Fixed on every surface */
+:root {
+	--color-accent:  var(--lime-yellow);                                     /* highlight fills, markers */
+	--color-overlay: color-mix(in oklch, var(--black-plum) 60%, transparent); /* modal / menu scrim */
+	--color-shadow:  color-mix(in oklch, var(--black-plum) 12%, transparent);
+
+	/* Glass over photos / video — same on any surface (reference: project controls) */
+	--color-glass-media:       color-mix(in oklch, var(--white-plum) 36%, transparent);
+	--color-glass-media-hover: color-mix(in oklch, var(--white-plum) 50%, transparent);
+	--color-glass-media-ring:  color-mix(in oklch, var(--white-plum) 22%, transparent);
+}
+
+
+/* ##########################################################################
+   4. Tokens · Typography
+   ########################################################################## */
+
+/* ==========================================================================
+   Typography Tokens
+   --------------------------------------------------------------------------
+   Three tiers. Change a value in one place; everything downstream follows.
+
+   1. Primitive  — raw scales: family stacks, weights, fluid sizes,
+                   line-heights, letter-spacing. No meaning, just values.
+   2. Semantic   — one token set per text role (display, h1 … micro).
+                   Each role = font · size · weight · leading · tracking · case.
+                   Roles only reference primitives.
+   3. Utilities  — .text-{role} classes + zero-specificity defaults for the
+                   matching HTML elements. Classes only read role tokens.
+
+   Role map (hierarchy follows the reference site):
+
+   Role       Family      Size  Used for                      Element default
+   ---------  ----------  ----  ----------------------------  ---------------
+   display    Uncut Sans  5xl   hero / statement titles       —
+   h1         Uncut Sans  4xl   page title                    h1
+   h2         Uncut Sans  3xl   section title, large para     h2
+   h3         Uncut Sans  2xl   sub-section title             h3
+   h4         Uncut Sans  xl    card / panel title            h4, h5, h6
+   lead       Uncut Sans  lg    intro copy, emphasized para   —
+   body       Uncut Sans  md    default text                  body, p
+              Pretendard        (lang="ko")
+   body-sm    Uncut Sans  sm    secondary text, address       small
+              Pretendard        (lang="ko")
+   label      Uncut Sans  xs    buttons, nav, form labels     —
+   caption    Paper Mono  2xs   meta, tags, credits, services figcaption
+   micro      Paper Mono  3xs   smallest notes, hints         —
+
+   Korean (ko/en switch)
+   Korean is never mixed into English text. The language toggle swaps the
+   content and sets <html lang="ko">. Only the body roles (body, body-sm)
+   switch to Pretendard; display, headings, label and caption stay in their
+   Latin faces and are expected to hold English copy in both languages.
+
+   Usage
+     <h2 class="text-display">…</h2>      visual role ≠ semantic tag
+     .card-title { font-size: var(--text-h4-size); }  read one token
+     .hero { --text-display-size: var(--font-size-4xl); }  override locally
+   ========================================================================== */
+
+
+/* 1. Primitive ------------------------------------------------------------ */
+:root {
+	/* Family stacks */
+	/* Display roles share the sans face; kept as its own token so the
+	   display face can change later in one line. */
+	--font-display: var(--font-sans);
+
+	--font-sans:
+		'Uncut Sans',
+		-apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+	/* Korean body text only (see "Korean" below) */
+	--font-korean:
+		'Pretendard Variable', Pretendard,
+		-apple-system, BlinkMacSystemFont, system-ui,
+		'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+
+	--font-mono:
+		'Paper Mono',
+		ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+	/* Weights — Uncut Sans 300–700 · Paper Mono 100–800 */
+	--font-weight-light:    300;
+	--font-weight-regular:  400;
+	--font-weight-medium:   500;
+	--font-weight-semibold: 600;
+	--font-weight-bold:     700;
+
+	/* Fluid sizes — min @ 375px → max @ 1440px viewport.
+	   rem + vw keeps browser zoom and user font-size settings working.
+	   Formula: clamp(min, min - slope*375px + slope*100vw, max)
+	            slope = (max - min) / (1440 - 375)                        px  */
+	--font-size-3xs: clamp(0.5625rem, 0.5405rem + 0.0939vw, 0.625rem);  /*   9 →  10 */
+	--font-size-2xs: clamp(0.6875rem, 0.6655rem + 0.0939vw, 0.75rem);   /*  11 →  12 */
+	--font-size-xs:  clamp(0.75rem,   0.728rem  + 0.0939vw, 0.8125rem); /*  12 →  13 */
+	--font-size-sm:  clamp(0.875rem,  0.853rem  + 0.0939vw, 0.9375rem); /*  14 →  15 */
+	--font-size-md:  clamp(1rem,      0.978rem  + 0.0939vw, 1.0625rem); /*  16 →  17 */
+	--font-size-lg:  clamp(1.125rem,  1.037rem  + 0.3756vw, 1.375rem);  /*  18 →  22 */
+	--font-size-xl:  clamp(1.375rem,  1.243rem  + 0.5634vw, 1.75rem);   /*  22 →  28 */
+	--font-size-2xl: clamp(1.75rem,   1.4859rem + 1.1268vw, 2.5rem);    /*  28 →  40 */
+	--font-size-3xl: clamp(2.125rem,  1.6408rem + 2.0657vw, 3.5rem);    /*  34 →  56 */
+	--font-size-4xl: clamp(2.75rem,   1.7817rem + 4.1315vw, 5.5rem);    /*  44 →  88 */
+	--font-size-5xl: clamp(3.5rem,    1.5634rem + 8.2629vw, 9rem);      /*  56 → 144 */
+
+	/* Line-height (unitless) */
+	--line-height-flat:    0.9;
+	--line-height-none:    1;
+	--line-height-tight:   1.1;
+	--line-height-snug:    1.25;
+	--line-height-normal:  1.4;
+	--line-height-relaxed: 1.6;
+
+	/* Letter-spacing (em, scales with size) */
+	--letter-spacing-tighter: -0.03em;
+	--letter-spacing-tight:   -0.015em;
+	--letter-spacing-normal:   0em;
+	--letter-spacing-wide:     0.02em;
+	--letter-spacing-wider:    0.06em;
+}
+
+
+/* 2. Semantic (roles) ----------------------------------------------------- */
+:root {
+	/* Display — Uncut Sans, large and tight (reference titles: 500–600, -0.04em) */
+	--text-display-font:     var(--font-display);
+	--text-display-size:     var(--font-size-5xl);
+	--text-display-weight:   var(--font-weight-semibold);
+	--text-display-leading:  var(--line-height-flat);
+	--text-display-tracking: -0.04em;
+	--text-display-case:     none;
+
+	/* Heading 1 — Uncut Sans */
+	--text-h1-font:     var(--font-display);
+	--text-h1-size:     var(--font-size-4xl);
+	--text-h1-weight:   var(--font-weight-medium);
+	--text-h1-leading:  var(--line-height-flat);
+	--text-h1-tracking: var(--letter-spacing-tighter);
+	--text-h1-case:     none;
+
+	/* Heading 2–4 — Uncut Sans */
+	--text-h2-font:     var(--font-sans);
+	--text-h2-size:     var(--font-size-3xl);
+	--text-h2-weight:   var(--font-weight-medium);
+	--text-h2-leading:  var(--line-height-tight);
+	--text-h2-tracking: var(--letter-spacing-tighter);
+
+	--text-h3-font:     var(--font-sans);
+	--text-h3-size:     var(--font-size-2xl);
+	--text-h3-weight:   var(--font-weight-medium);
+	--text-h3-leading:  var(--line-height-tight);
+	--text-h3-tracking: var(--letter-spacing-tight);
+
+	--text-h4-font:     var(--font-sans);
+	--text-h4-size:     var(--font-size-xl);
+	--text-h4-weight:   var(--font-weight-medium);
+	--text-h4-leading:  var(--line-height-snug);
+	--text-h4-tracking: var(--letter-spacing-tight);
+
+	/* Lead / Body — Uncut Sans */
+	--text-lead-font:     var(--font-sans);
+	--text-lead-size:     var(--font-size-lg);
+	--text-lead-weight:   var(--font-weight-medium);
+	--text-lead-leading:  var(--line-height-snug);
+	--text-lead-tracking: var(--letter-spacing-tight);
+
+	--text-body-font:     var(--font-sans);
+	--text-body-size:     var(--font-size-md);
+	--text-body-weight:   var(--font-weight-medium);
+	--text-body-leading:  var(--line-height-relaxed);
+	--text-body-tracking: var(--letter-spacing-normal);
+
+	--text-body-sm-font:     var(--font-sans);
+	--text-body-sm-size:     var(--font-size-sm);
+	--text-body-sm-weight:   var(--font-weight-medium);
+	--text-body-sm-leading:  var(--line-height-normal);
+	--text-body-sm-tracking: var(--letter-spacing-normal);
+
+	/* Label — UI text (buttons, nav, form labels) */
+	--text-label-font:     var(--font-sans);
+	--text-label-size:     var(--font-size-xs);
+	--text-label-weight:   var(--font-weight-medium);
+	--text-label-leading:  var(--line-height-none);
+	--text-label-tracking: var(--letter-spacing-normal);
+	--text-label-case:     none;
+
+	/* Caption / Micro — Paper Mono */
+	--text-caption-font:     var(--font-mono);
+	--text-caption-size:     var(--font-size-2xs);
+	--text-caption-weight:   var(--font-weight-medium);
+	--text-caption-leading:  var(--line-height-snug);
+	--text-caption-tracking: var(--letter-spacing-wide);
+	--text-caption-case:     uppercase;
+
+	--text-micro-font:     var(--font-mono);
+	--text-micro-size:     var(--font-size-3xs);
+	--text-micro-weight:   var(--font-weight-medium);
+	--text-micro-leading:  var(--line-height-snug);
+	--text-micro-tracking: var(--letter-spacing-wider);
+	--text-micro-case:     uppercase;
+}
+
+/* Korean — body roles only. Set by <html lang="ko"> (or any element with
+   lang="ko"). Other roles keep their Latin faces. */
+:where(:lang(ko)) {
+	--text-body-font:     var(--font-korean);
+	--text-body-leading:  1.7;                        /* taller Hangul glyphs */
+	--text-body-tracking: -0.01em;
+
+	--text-body-sm-font:     var(--font-korean);
+	--text-body-sm-leading:  var(--line-height-relaxed);
+	--text-body-sm-tracking: -0.005em;
+}
+
+
+/* 3. Utilities ------------------------------------------------------------
+   `.text-x, :where(el)` — the class has normal specificity, the element
+   default has none, so any component rule overrides the element default. */
+
+/* Shared behaviour per group */
+.text-display, .text-h1, :where(h1),
+.text-h2, .text-h3, .text-h4, :where(h2, h3, h4, h5, h6) {
+	text-wrap: balance;
+}
+.text-lead, .text-body, .text-body-sm, :where(p, small) {
+	text-wrap: pretty;
+}
+.text-caption, .text-micro, :where(figcaption) {
+	color: var(--color-fg-secondary);  /* captions are secondary on every surface */
+	font-feature-settings: 'case' 1; /* uppercase roles: punctuation aligned to caps */
+}
+
+.text-display {
+	font-family:    var(--text-display-font);
+	font-size:      var(--text-display-size);
+	font-weight:    var(--text-display-weight);
+	line-height:    var(--text-display-leading);
+	letter-spacing: var(--text-display-tracking);
+	text-transform: var(--text-display-case);
+}
+
+.text-h1, :where(h1) {
+	font-family:    var(--text-h1-font);
+	font-size:      var(--text-h1-size);
+	font-weight:    var(--text-h1-weight);
+	line-height:    var(--text-h1-leading);
+	letter-spacing: var(--text-h1-tracking);
+	text-transform: var(--text-h1-case);
+}
+
+.text-h2, :where(h2) {
+	font-family:    var(--text-h2-font);
+	font-size:      var(--text-h2-size);
+	font-weight:    var(--text-h2-weight);
+	line-height:    var(--text-h2-leading);
+	letter-spacing: var(--text-h2-tracking);
+}
+
+.text-h3, :where(h3) {
+	font-family:    var(--text-h3-font);
+	font-size:      var(--text-h3-size);
+	font-weight:    var(--text-h3-weight);
+	line-height:    var(--text-h3-leading);
+	letter-spacing: var(--text-h3-tracking);
+}
+
+.text-h4, :where(h4, h5, h6) {
+	font-family:    var(--text-h4-font);
+	font-size:      var(--text-h4-size);
+	font-weight:    var(--text-h4-weight);
+	line-height:    var(--text-h4-leading);
+	letter-spacing: var(--text-h4-tracking);
+}
+
+.text-lead {
+	font-family:    var(--text-lead-font);
+	font-size:      var(--text-lead-size);
+	font-weight:    var(--text-lead-weight);
+	line-height:    var(--text-lead-leading);
+	letter-spacing: var(--text-lead-tracking);
+}
+
+.text-body, :where(p) {
+	font-family:    var(--text-body-font);
+	font-size:      var(--text-body-size);
+	font-weight:    var(--text-body-weight);
+	line-height:    var(--text-body-leading);
+	letter-spacing: var(--text-body-tracking);
+}
+
+.text-body-sm, :where(small) {
+	font-family:    var(--text-body-sm-font);
+	font-size:      var(--text-body-sm-size);
+	font-weight:    var(--text-body-sm-weight);
+	line-height:    var(--text-body-sm-leading);
+	letter-spacing: var(--text-body-sm-tracking);
+}
+
+.text-label {
+	font-family:    var(--text-label-font);
+	font-size:      var(--text-label-size);
+	font-weight:    var(--text-label-weight);
+	line-height:    var(--text-label-leading);
+	letter-spacing: var(--text-label-tracking);
+	text-transform: var(--text-label-case);
+}
+
+.text-caption, :where(figcaption) {
+	font-family:    var(--text-caption-font);
+	font-size:      var(--text-caption-size);
+	font-weight:    var(--text-caption-weight);
+	line-height:    var(--text-caption-leading);
+	letter-spacing: var(--text-caption-tracking);
+	text-transform: var(--text-caption-case);
+}
+
+.text-micro {
+	font-family:    var(--text-micro-font);
+	font-size:      var(--text-micro-size);
+	font-weight:    var(--text-micro-weight);
+	line-height:    var(--text-micro-leading);
+	letter-spacing: var(--text-micro-tracking);
+	text-transform: var(--text-micro-case);
+}
+
+/* Modifiers — combine with a role class */
+.text-italic  { font-style: italic; font-variation-settings: 'ital' 11; }
+.text-tabular { font-variant-numeric: tabular-nums; }      /* clocks, counters */
+.text-trim    { text-box: trim-both cap alphabetic; }      /* optical alignment; ignored where unsupported */
+
+
+/* ##########################################################################
+   5. Tokens · Motion
+   ########################################################################## */
+
+/* ==========================================================================
+   Motion Tokens
+   --------------------------------------------------------------------------
+   1. Primitive — easing curves and a duration scale.
+   2. Semantic  — what the motion is for (hover, reveal, page …).
+                  Components use these; retune a whole interaction type here.
+
+   Reduced motion: durations collapse to ~0 at the token level, so every
+   transition/animation built from these tokens respects the OS setting
+   without extra media queries in components.
+
+   Usage
+     transition: opacity var(--motion-hover);
+     transition: transform var(--motion-reveal), opacity var(--motion-fade);
+     transition-delay: calc(var(--stagger) * var(--i));   (set --i per item)
+   ========================================================================== */
+
+
+/* 1. Primitive ------------------------------------------------------------ */
+:root {
+	/* Easing — https://easings.net names in comments */
+	--ease-linear:   linear;
+	--ease-standard: cubic-bezier(0.2, 0, 0, 1);          /* UI default, quick settle */
+	--ease-out:      cubic-bezier(0.22, 1, 0.36, 1);      /* easeOutQuint — reveals, entrances */
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);       /* easeOutExpo — large moves, menus */
+	--ease-in:       cubic-bezier(0.64, 0, 0.78, 0);      /* easeInQuint — exits */
+	--ease-in-out:   cubic-bezier(0.7, 0, 0.2, 1);        /* symmetric — slides, wipes */
+	--ease-smooth:   cubic-bezier(0.62, 0.05, 0.01, 0.99);/* signature curve — page transitions */
+
+	/* Spring — overshoots ~12% then settles. Use with --duration-slow or longer.
+	   Browsers without linear() ignore the declaration and fall back to `ease`. */
+	--ease-spring: linear(
+		0, 0.112, 0.355, 0.624, 0.851, 1.009, 1.096, 1.126, 1.117, 1.088,
+		1.054, 1.023, 1.002, 0.989, 0.984, 0.985, 0.988, 0.992, 0.996, 0.999,
+		1.001, 1.002, 1.002, 1.002, 1
+	);
+
+	/* Duration */
+	--duration-instant: 100ms;
+	--duration-fast:    200ms;
+	--duration-base:    400ms;
+	--duration-medium:  650ms;
+	--duration-slow:    900ms;
+	--duration-slower:  1400ms;
+
+	/* Stagger step for lists and split text */
+	--stagger: 70ms;
+}
+
+
+/* 2. Semantic (duration + easing pairs) ----------------------------------- */
+:root {
+	--motion-hover:  var(--duration-fast)   var(--ease-standard); /* color, bg, opacity on hover */
+	--motion-press:  var(--duration-instant) var(--ease-standard);/* scale on :active */
+	--motion-fade:   var(--duration-base)   var(--ease-standard); /* show / hide */
+	--motion-reveal: var(--duration-slow)   var(--ease-out);      /* scroll reveal, image in */
+	--motion-move:   var(--duration-medium) var(--ease-out-expo); /* panels, drawer, menu */
+	--motion-exit:   var(--duration-base)   var(--ease-in);       /* leave before an enter */
+	--motion-page:   var(--duration-slower) var(--ease-smooth);   /* route / page transition */
+}
+
+
+/* Reduced motion ---------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--duration-instant: 1ms;
+		--duration-fast:    1ms;
+		--duration-base:    1ms;
+		--duration-medium:  1ms;
+		--duration-slow:    1ms;
+		--duration-slower:  1ms;
+		--stagger: 0ms;
+	}
+}
+
+
+/* ##########################################################################
+   6. Tokens · Effects
+   ########################################################################## */
+
+/* ==========================================================================
+   Effect Tokens — radius · border · blur · shadow · layer
+   --------------------------------------------------------------------------
+   Values follow the reference site: rounded stage, 12px cards and fields,
+   frosted-glass controls. Glass and control tokens: §7.
+   ========================================================================== */
+
+:root {
+	/* Radius */
+	--radius-none: 0;
+	--radius-xs:   0.25rem;   /*  4 — tags, keycaps        */
+	--radius-sm:   0.375rem;  /*  6 — chips, filters       */
+	--radius-md:   0.5rem;    /*  8 — inputs, small cards  */
+	--radius-lg:   0.75rem;   /* 12 — cards, panels        */
+	--radius-xl:   1.25rem;   /* 20 — stage, modal, menu   */
+	--radius-pill: 999px;     /* toggles, dots             */
+	--radius-full: 50%;       /* dots, avatars             */
+
+	/* Border width */
+	--border-hairline: 0.5px; /* retina hairline, falls back to 1px */
+	--border-thin:     1px;
+	--border-thick:    2px;
+
+	/* Blur */
+	--blur-sm: 8px;
+	--blur-md: 20px;
+	--blur-lg: 30px;
+	--blur-xl: 64px;
+
+
+	/* Shadow */
+	--shadow-sm: 0 2px 8px var(--color-shadow);
+	--shadow-md: 0 6px 20px var(--color-shadow);
+	--shadow-lg: 0 12px 30px var(--color-shadow);
+
+	/* Opacity */
+	--opacity-disabled: 0.35;
+
+	/* Focus ring (used by Base :focus-visible) */
+	--focus-ring-width:  var(--border-thick);
+	--focus-ring-offset: 4px;
+
+	/* Layers — named so stacking order is readable in one place */
+	--layer-below:   -1;
+	--layer-base:     0;
+	--layer-raised:   1;   /* cards over media            */
+	--layer-content:  2;   /* main                        */
+	--layer-sticky:  10;   /* sticky headers              */
+	--layer-nav:     20;   /* navigation                  */
+	--layer-overlay: 30;   /* drawer, menu scrim          */
+	--layer-modal:   40;   /* dialogs                     */
+	--layer-toast:   50;
+	--layer-cursor:  100;  /* custom cursor, always top   */
+}
+
+
+/* ##########################################################################
+   7. Tokens · Controls
+   ########################################################################## */
+
+/* ==========================================================================
+   Control Tokens — button · icon button · chip · field · glass
+   --------------------------------------------------------------------------
+   Sizes and glass recipe from the reference site. Colors come from the
+   surface roles (§3); the classes live in Controls (§10).
+
+   Reference sizes (px)        height  pad-x  gap  radius  font
+     sm  enter / contact          41     16   10    17.2   11
+     md  case back                46     18   12    19.3   13
+     lg  case return              60     24   15    25.2   17
+     xl  entry "enter"            74     28   18    31.1   20
+
+   Radius is a ratio of the height (≈ 0.42), so every size keeps the same
+   soft-square shape and a new size only needs a height.
+   ========================================================================== */
+
+:root {
+	/* Shape */
+	--control-radius-ratio: 0.42;
+
+	/* Height */
+	--control-height-sm: 2.5625rem;  /* 41 */
+	--control-height-md: 2.875rem;   /* 46 */
+	--control-height-lg: 3.75rem;    /* 60 */
+	--control-height-xl: 4.625rem;   /* 74 */
+
+	/* Horizontal padding */
+	--control-padding-sm: 1rem;
+	--control-padding-md: 1.125rem;
+	--control-padding-lg: 1.5rem;
+	--control-padding-xl: 1.75rem;
+
+	/* Gap between label and icon */
+	--control-gap-sm: 0.625rem;
+	--control-gap-md: 0.75rem;
+	--control-gap-lg: 0.9375rem;
+	--control-gap-xl: 1.125rem;
+
+	/* Label type */
+	--control-font-size-sm: var(--font-size-2xs);
+	--control-font-size-md: var(--font-size-xs);
+	--control-font-size-lg: var(--font-size-md);
+	--control-font-size-xl: var(--font-size-lg);
+	--control-font-weight:  var(--font-weight-medium);
+	--control-icon-size:    1em;
+
+	/* Press feedback */
+	--control-press-scale: 0.97;
+
+	/* Chip (filters, tags) */
+	--chip-padding-y:  0.25rem;
+	--chip-padding-x:  0.75rem;
+	--chip-radius:     var(--radius-sm);
+	--chip-font-size:  var(--font-size-3xs);
+
+	/* Field (input, textarea) */
+	--field-height:     3.625rem;     /* 58 */
+	--field-padding-x:  1rem;
+	--field-radius:     var(--radius-lg);
+	--field-font-size:  var(--font-size-md);
+
+	/* Glass layer */
+	--glass-filter: blur(var(--blur-lg)) saturate(130%);
+	--glass-shadow-media:
+		inset 0 0 0 var(--border-thin) var(--color-glass-media-ring),
+		0 4px 20px var(--color-shadow);
+}
+
+/* Built from surface colors, so it is declared on every surface to
+   re-resolve there (custom properties inherit computed values). */
+:root,
+[data-surface] {
+	--glass-shadow:
+		inset 0 1px 0 var(--color-glass-highlight),        /* lit top edge */
+		inset 0 0 0 var(--border-thin) var(--color-glass-ring), /* hairline   */
+		var(--shadow-md);                                   /* lift         */
+}
+
+
+/* ##########################################################################
+   8. Tokens · Layout
+   ########################################################################## */
+
+/* ==========================================================================
+   Layout Tokens — viewport · space · grid · sizes
+   --------------------------------------------------------------------------
+   Two kinds of spacing:
+   - --space-*  fixed rem steps (4px base) for component internals
+                (padding, gaps between label and icon …)
+   - --gap-*    fluid, derived from --unit, for page rhythm
+                (grid gutters, section spacing)
+   ========================================================================== */
+
+/* Viewport height ---------------------------------------------------------
+   Touch devices get a fixed fallback (JS may update --vh-in-px);
+   pointer devices use the small-viewport unit. */
+:root {
+	--vh-in-px: 8px;
+	--vh: var(--vh-in-px);
+}
+
+@media (hover: hover) {
+	:root { --vh: 1vh; }
+
+	@supports (height: 1svh) {
+		:root { --vh: 1svh; }
+	}
+}
+
+
+/* Space (fixed) ----------------------------------------------------------- */
+:root {
+	--space-0:   0;
+	--space-1:   0.25rem;  /*   4 */
+	--space-2:   0.5rem;   /*   8 */
+	--space-3:   0.75rem;  /*  12 */
+	--space-4:   1rem;     /*  16 */
+	--space-5:   1.25rem;  /*  20 */
+	--space-6:   1.5rem;   /*  24 */
+	--space-8:   2rem;     /*  32 */
+	--space-10:  2.5rem;   /*  40 */
+	--space-12:  3rem;     /*  48 */
+	--space-16:  4rem;     /*  64 */
+	--space-20:  5rem;     /*  80 */
+	--space-24:  6rem;     /*  96 */
+	--space-32:  8rem;     /* 128 */
+}
+
+
+/* Rhythm (fluid) ---------------------------------------------------------- */
+:root {
+	/* Base unit: 80px → 160px with the viewport */
+	--unit: clamp(5rem, 7.5vw, 10rem);
+
+	--gap:    calc(var(--unit) * 0.2);
+	--gap-s:  calc(var(--gap) * 0.66);
+	--gap-l:  calc(var(--gap) * 2);
+	--gap-xl: calc(var(--gap) * 3);
+
+	--row-gap: var(--gap);
+	--col-gap: var(--gap);
+
+	--container-padding: var(--gap);
+	--section-padding:   calc(var(--unit) * 1.25);
+}
+
+
+/* Grid -------------------------------------------------------------------- */
+:root {
+	--main-grid-columns: 12;
+	--main-grid-gap: var(--gap);
+	--main-grid-column-width: calc(
+		(99.99vw - var(--container-padding) * 2) / var(--main-grid-columns)
+		- var(--main-grid-gap) * (var(--main-grid-columns) - 1) / var(--main-grid-columns)
+	);
+
+	--content-max-width: 90rem;   /* 1440 */
+	--measure:           65ch;    /* readable line length for body text */
+}
+
+@media (max-width: 1024px) {
+	:root {
+		--container-padding: var(--col-gap);
+		--main-grid-columns: 6;
+	}
+}
+
+@media (max-width: 540px) {
+	:root {
+		--main-grid-columns: 4;
+	}
+}
+
+
+/* Component sizes --------------------------------------------------------- */
+:root {
+	--btn-height:     2.75em;
+	--nav-height:     calc(1.1em * 1.1 * 1.4 + var(--gap) * 2);
+	--nav-bar-height: calc(var(--btn-height) + var(--row-gap) * 2);
+	--stage-inset:    var(--space-1);   /* frame around the page (reference: 4px) */
+	--hit-target:     2.75rem;          /* 44px min touch target */
+}
+
+
+/* ##########################################################################
+   9. Base
+   ########################################################################## */
+
+/* ==========================================================================
+   Base
+   --------------------------------------------------------------------------
+   Document-level defaults. Reads tokens only — no raw colors, sizes,
+   durations or z-index values in this file.
+
+   1. Document      4. Media
+   2. Typography    5. Motion safety
+   3. Interaction   6. App shell (scroll container, Lenis)
+   ========================================================================== */
+
+
+/* 1. Document ------------------------------------------------------------- */
+html,
+body {
+	background-color: var(--color-bg) !important;
+	color: var(--color-fg) !important;
+
+	min-height: 100%;
+	margin: 0;
+	padding: 0;
+
+	/* Scrollbars hidden: Lenis drives scrolling */
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}
+
+html {
+	/* 100% = the user's browser setting (16px by default). Every rem in the
+	   token scales is relative to this, so do not set a px value here. */
+	font-size: 100%;
+	scroll-behavior: auto;
+	-webkit-tap-highlight-color: transparent;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+	display: none;
+}
+
+body {
+	height: auto;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+/* A surface paints itself; components only add radius, padding, layout */
+:where([data-surface]) {
+	background-color: var(--color-bg);
+	color: var(--color-fg);
+}
+
+
+/* 2. Typography -----------------------------------------------------------
+   The body role is the document default; everything inherits it.
+   With <html lang="ko"> the body tokens switch to Pretendard (Typography tokens, §4). */
+body {
+	font-family:    var(--text-body-font);
+	font-size:      var(--text-body-size);
+	font-weight:    var(--text-body-weight);
+	line-height:    var(--text-body-leading);
+	letter-spacing: var(--text-body-tracking);
+
+	font-synthesis: none;            /* never fake bold/italic */
+	font-optical-sizing: auto;
+	font-kerning: normal;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* Inline semantics */
+b,
+strong {
+	font-weight: var(--font-weight-semibold);
+}
+
+/* Uncut Sans italic is an axis, not a separate file */
+:where(em, i, cite) {
+	font-style: italic;
+	font-variation-settings: 'ital' 11;
+}
+
+:where(code, kbd, samp, pre) {
+	font-family: var(--font-mono);
+}
+
+/* Korean: break between words, not syllables */
+:where(:lang(ko)) {
+	word-break: keep-all;
+	overflow-wrap: break-word;
+	line-break: strict;
+}
+
+
+/* 3. Interaction ---------------------------------------------------------- */
+:root {
+	accent-color: var(--color-btn-bg);   /* checkbox, radio, range */
+	caret-color: var(--color-focus-ring);
+}
+
+::selection {
+	background-color: var(--color-btn-bg);
+	color: var(--color-btn-fg);
+}
+
+::placeholder {
+	color: var(--color-fg-secondary);
+	opacity: 1;
+}
+
+/* Keyboard focus only; mouse clicks show no ring */
+:focus:not(:focus-visible) {
+	outline: none;
+}
+
+:focus-visible {
+	outline: var(--focus-ring-width) solid var(--color-focus-ring);
+	outline-offset: var(--focus-ring-offset);
+}
+
+:where(button, [role='button'], summary, label[for]) {
+	cursor: pointer;
+}
+
+:where(button:disabled, [aria-disabled='true']) {
+	cursor: not-allowed;
+	opacity: var(--opacity-disabled);
+}
+
+:where(hr) {
+	height: 0;
+	border: 0;
+	border-top: var(--border-thin) solid var(--color-border-subtle);
+	margin: 0;
+}
+
+body[data-enable-interaction=false],
+body[data-enable-interaction=false] * {
+	pointer-events: none !important;
+}
+
+
+/* 4. Media ---------------------------------------------------------------- */
+:where(img, video, canvas, svg) {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+
+/* 5. Motion safety ---------------------------------------------------------
+   Duration tokens already collapse under reduced motion (Motion tokens, §5).
+   This net also catches hard-coded CSS animations. JS-driven motion
+   (GSAP, WebGL) must check prefers-reduced-motion itself. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+
+/* 6. App shell ------------------------------------------------------------ */
+main {
+	position: relative;
+	z-index: var(--layer-content);
+	min-height: 100svh;
+}
+
+[data-browser=chrome][data-device=mobile] main {
+	min-height: 100vh;
+}
+
+body[data-browser=chrome][data-device=mobile][data-is-body-scroller=false] {
+	height: 100vh;
+}
+
+.scrollContainer {
+	position: relative;
+	width: 100%;
+	opacity: 0;
+}
+
+.scrollContainer.disableScroll {
+	max-height: 100svh;
+	overflow: hidden;
+}
+
+.scrollContainer::-webkit-scrollbar {
+	width: 0;
+	background-color: transparent;
+}
+
+.scrollContainer::-webkit-scrollbar-track,
+.scrollContainer::-webkit-scrollbar-thumb {
+	background-color: transparent;
+}
+
+.scrollContainerInner {
+	position: relative;
+	z-index: var(--layer-content);
+	display: block;
+}
+
+.scrollContainerInner.hasNextItem {
+	margin-bottom: var(--next-item-height);
+}
+
+.nextProduct {
+	z-index: var(--layer-raised);
+}
+
+[data-show-main-content=true] #titleHack {
+	display: none !important;
+}
+
+/* Lenis smooth scroll */
+html.lenis {
+	height: auto;
+}
+
+.lenis.lenis-smooth {
+	scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+	overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+	overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+	pointer-events: none;
+}
+
+
+/* ##########################################################################
+   10. Controls (classes)
+   ########################################################################## */
+
+/* ==========================================================================
+   Controls — base classes for buttons, chips, fields and glass panels
+   --------------------------------------------------------------------------
+   Classes only read tokens (Controls and Color tokens, §7 and §3). Size and variant
+   modifiers just swap private --_* properties.
+
+   <button class="btn">Back</button>                      glass, sm
+   <button class="btn btn--solid btn--lg">Contact</button> accent fill
+   <button class="btn btn--media">Play</button>            over photos/video
+   <button class="btn btn--icon" aria-label="Close">…</button>
+   <button class="chip" aria-pressed="true">Branding</button>
+   <label class="field"><input placeholder="Email"></label>
+   <div class="glass">…</div>                              menu, search bar
+   ========================================================================== */
+
+/* Button ------------------------------------------------------------------ */
+.btn {
+	--_h:      var(--control-height-sm);
+	--_px:     var(--control-padding-sm);
+	--_gap:    var(--control-gap-sm);
+	--_fs:     var(--control-font-size-sm);
+	--_bg:       var(--color-glass);
+	--_bg-hover: var(--color-glass-hover);
+	--_fg:       var(--color-fg);
+	--_shadow:   var(--glass-shadow);
+	--_filter:   var(--glass-filter);
+
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--_gap);
+	height: var(--_h);
+	padding: 0 var(--_px);
+	border: 0;
+	border-radius: calc(var(--_h) * var(--control-radius-ratio));
+
+	background-color: var(--_bg);
+	color: var(--_fg);
+	box-shadow: var(--_shadow);
+	-webkit-backdrop-filter: var(--_filter);
+	backdrop-filter: var(--_filter);
+
+	font-family: var(--font-sans);
+	font-size: var(--_fs);
+	font-weight: var(--control-font-weight);
+	line-height: 1;
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+	user-select: none;
+
+	transition:
+		background-color var(--motion-hover),
+		color var(--motion-hover),
+		transform var(--motion-press);
+}
+
+@media (hover: hover) {
+	.btn:hover { background-color: var(--_bg-hover); }
+}
+
+.btn:active { transform: scale(var(--control-press-scale)); }
+
+.btn :where(svg, img) {
+	flex: none;
+	width: var(--control-icon-size);
+	height: var(--control-icon-size);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+	opacity: var(--opacity-disabled);
+	pointer-events: none;
+}
+
+/* Sizes */
+.btn--md { --_h: var(--control-height-md); --_px: var(--control-padding-md); --_gap: var(--control-gap-md); --_fs: var(--control-font-size-md); }
+.btn--lg { --_h: var(--control-height-lg); --_px: var(--control-padding-lg); --_gap: var(--control-gap-lg); --_fs: var(--control-font-size-lg); }
+.btn--xl { --_h: var(--control-height-xl); --_px: var(--control-padding-xl); --_gap: var(--control-gap-xl); --_fs: var(--control-font-size-xl); }
+
+/* Variants */
+.btn--solid {
+	--_bg:       var(--color-btn-bg);
+	--_bg-hover: var(--color-btn-bg-hover);
+	--_fg:       var(--color-btn-fg);
+	--_shadow:   none;
+	--_filter:   none;
+}
+
+.btn--media {
+	--_bg:       var(--color-glass-media);
+	--_bg-hover: var(--color-glass-media-hover);
+	--_fg:       var(--white-plum);
+	--_shadow:   var(--glass-shadow-media);
+}
+
+/* Square, icon only — needs aria-label */
+.btn--icon {
+	width: var(--_h);
+	padding: 0;
+}
+
+
+/* Chip -------------------------------------------------------------------- */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	padding: var(--chip-padding-y) var(--chip-padding-x);
+	border: 0;
+	border-radius: var(--chip-radius);
+	background-color: var(--color-bg-secondary);
+	color: var(--color-fg-secondary);
+	font-family: var(--font-sans);
+	font-size: var(--chip-font-size);
+	font-weight: var(--control-font-weight);
+	line-height: var(--line-height-snug);
+	cursor: pointer;
+	transition: background-color var(--motion-hover), color var(--motion-hover);
+}
+
+.chip[aria-pressed='true'] {
+	background-color: var(--color-accent);
+	color: var(--deep-purple);
+}
+
+@media (hover: hover) {
+	.chip:hover {
+		background-color: var(--color-accent);
+		color: var(--deep-purple);
+	}
+}
+
+
+/* Field ------------------------------------------------------------------- */
+.field {
+	display: flex;
+	align-items: center;
+	gap: var(--control-gap-lg);
+	min-height: var(--field-height);
+	padding: 0 var(--field-padding-x);
+	border-radius: var(--field-radius);
+	background-color: var(--color-field);
+	box-shadow: inset 0 0 0 var(--border-hairline) var(--color-glass-ring);
+	-webkit-backdrop-filter: var(--glass-filter);
+	backdrop-filter: var(--glass-filter);
+	transition: background-color var(--motion-hover);
+}
+
+.field:focus-within {
+	background-color: var(--color-field-focus);
+}
+
+.field :where(input, textarea, select) {
+	flex: 1;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	outline: none;
+	background: none;
+	color: var(--color-fg);
+	font-size: var(--field-font-size);
+	font-weight: var(--text-body-weight);
+}
+
+.field:has(textarea) {
+	align-items: stretch;
+	padding-block: var(--space-5);
+}
+
+.field textarea {
+	min-height: 5.5rem;
+	resize: vertical;
+}
+
+
+/* Glass panel ------------------------------------------------------------- */
+.glass {
+	border-radius: var(--radius-lg);
+	background-color: var(--color-glass);
+	box-shadow: var(--glass-shadow);
+	-webkit-backdrop-filter: var(--glass-filter);
+	backdrop-filter: var(--glass-filter);
+}

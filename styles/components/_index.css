@@ -1,3 +1,6 @@
+/* Not linked by the site. Old component CSS kept as reference until each
+   component moves to its Framer style module, then deleted. */
+@import "./_legacy-tokens.css";
 @import "./navigation.css";
 @import "./mobile_nav.css";
 @import "./clock.css";
