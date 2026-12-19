@@ -3,8 +3,9 @@
    --------------------------------------------------------------------------
    Old token names still read by styles/components/* and a few JSX inline
    styles (whole codebase is being rewritten; delete with it). Each maps to its replacement. When a component is migrated,
-   delete its lines here; when this block is empty, delete the file and its
-   @import in index.css.
+   delete its lines here; when this block is empty, delete the file.
+   This folder is NOT linked by the site: these files are reference for
+   moving each component into its Framer style module (Xxx_styles.js).
 
    Find remaining uses:  grep -rnE "var\(--(bg|fg-|white|black|overlay|…)" src styles
    ========================================================================== */
